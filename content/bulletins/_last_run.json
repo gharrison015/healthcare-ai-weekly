@@ -1,7 +1,16 @@
 {
-  "timestamp_utc": "2026-11-30T22:01:46.971968+00:00",
-  "source_counts": {},
-  "total_collected": 0,
-  "candidate_count": 0,
-  "disposition": "no_results"
+  "timestamp_utc": "2026-11-30T23:00:07.821919+00:00",
+  "source_counts": {
+    "hackernews": 218,
+    "newsdata": 85,
+    "substack": 4
+  },
+  "total_collected": 307,
+  "candidate_count": 3,
+  "disposition": "candidates_ready",
+  "candidate_topics": [
+    "anthropic",
+    "claude",
+    "nvidia"
+  ]
 }
