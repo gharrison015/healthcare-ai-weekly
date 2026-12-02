@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-02T07:23:47Z",
+  "slug": "claude-claude-5-minute-prompt-cache-vs-gpt-30-minute-cache-the-cost-of",
+  "headline": "Claude's shorter prompt cache window creates cost tradeoffs versus GPT-4",
+  "body": "Anthropic's Claude model uses a 5-minute prompt caching window compared to OpenAI's 30-minute option, affecting token economics and latency for applications requiring sustained context. For healthcare AI implementations, this difference directly impacts EHR integration workflows and real-time clinical decision support systems where maintaining context across patient encounters matters. Organizations evaluating Claude versus GPT-4 for production healthcare deployments need to factor caching duration into total cost of ownership calculations, particularly for high-volume documentation and chart review automation. The shorter window may require additional architectural workarounds in systems designed for extended multi-turn clinical interactions, influencing vendor selection criteria for value-based care analytics platforms.",
+  "source_url": "https://www.requesty.ai/blog/claude-5-minute-prompt-cache",
+  "source_name": "Requesty",
+  "velocity_score": 100,
+  "verification": "confirmed",
+  "verified_sources": [
+    "newsdata",
+    "hackernews"
+  ],
+  "tags": [
+    "claude"
+  ]
+}
