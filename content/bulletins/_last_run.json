@@ -1,7 +1,15 @@
 {
-  "timestamp_utc": "2026-12-11T22:01:28.661888+00:00",
-  "source_counts": {},
-  "total_collected": 0,
-  "candidate_count": 0,
-  "disposition": "no_results"
+  "timestamp_utc": "2026-12-12T02:57:50.689653+00:00",
+  "source_counts": {
+    "hackernews": 203,
+    "newsdata": 86
+  },
+  "total_collected": 289,
+  "candidate_count": 3,
+  "disposition": "candidates_ready",
+  "candidate_topics": [
+    "anthropic",
+    "gpt",
+    "ey"
+  ]
 }
