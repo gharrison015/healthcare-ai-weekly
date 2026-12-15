@@ -1,6 +1,26 @@
 {
   "bulletins": [
     {
+      "slug": "anthropic-anthropic-releases-intentionally-obfuscated-lean-proofs-for",
+      "headline": "Anthropic releases opaque proofs while CEO admits AI interpretability remains unsolved",
+      "timestamp": "2026-12-15T07:11:27Z",
+      "source_name": "Math",
+      "verification": "confirmed",
+      "tags": [
+        "anthropic"
+      ]
+    },
+    {
+      "slug": "claude-verification-of-the-alp-ge-anonymous-claude-lean-proofs",
+      "headline": "Claude capabilities expand across coding, verification, and security vulnerabilities emerge",
+      "timestamp": "2026-12-15T07:11:24Z",
+      "source_name": "Math",
+      "verification": "confirmed",
+      "tags": [
+        "claude"
+      ]
+    },
+    {
       "slug": "gpt-gpt-6-3-astra",
       "headline": "OpenAI releases GPT-6.3 Astra with significant cost efficiency gains",
       "timestamp": "2026-12-12T02:57:56Z",
@@ -85,46 +105,6 @@
       "headline": "Anthropic restricts Claude from cryptography research amid broader AI governance",
       "timestamp": "2026-12-08T21:38:48Z",
       "source_name": "Lesswrong",
-      "verification": "confirmed",
-      "tags": [
-        "claude"
-      ]
-    },
-    {
-      "slug": "ey-show-hn-free-bank-money-how-i-earned-8300-opening-us-bank-accounts",
-      "headline": "AI agents accessing production systems without proper approval gates",
-      "timestamp": "2026-12-07T23:27:42Z",
-      "source_name": "Freebankmoney",
-      "verification": "confirmed",
-      "tags": [
-        "ey"
-      ]
-    },
-    {
-      "slug": "claude-amazon-ergo-vs-claude-a-code-review-benchmark",
-      "headline": "Claude benchmark tests show competitive edge in code review tasks",
-      "timestamp": "2026-12-07T23:27:39Z",
-      "source_name": "Kodus",
-      "verification": "confirmed",
-      "tags": [
-        "claude"
-      ]
-    },
-    {
-      "slug": "nvidia-nvidia-delays-quarterly-report-due-to-material-weaknesses-in-in",
-      "headline": "Nvidia's control failures raise stakes for healthcare AI infrastructure",
-      "timestamp": "2026-12-05T03:12:56Z",
-      "source_name": "Wall Street Journal",
-      "verification": "confirmed",
-      "tags": [
-        "nvidia"
-      ]
-    },
-    {
-      "slug": "claude-claude-still-falls-for-old-jailbreak-exploits",
-      "headline": "Claude remains vulnerable to established jailbreak techniques despite updates",
-      "timestamp": "2026-12-05T03:12:53Z",
-      "source_name": "Spectrum",
       "verification": "confirmed",
       "tags": [
         "claude"

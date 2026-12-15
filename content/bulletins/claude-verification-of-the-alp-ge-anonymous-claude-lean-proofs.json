@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-15T07:11:24Z",
+  "slug": "claude-verification-of-the-alp-ge-anonymous-claude-lean-proofs",
+  "headline": "Claude capabilities expand across coding, verification, and security vulnerabilities emerge",
+  "body": "Claude's ecosystem saw significant activity this week, with new capabilities in custom widget development and local speech integration, while mathematical proofs using Claude in Lean gained formal verification. For healthcare AI, these developments signal both opportunity and risk: expanded coding capabilities could accelerate EHR integration tools and clinical workflow automation, but the reported Vite backdoor targeting Claude Code and related platforms underscores critical security concerns for vendors building HIPAA-compliant solutions. Healthcare organizations evaluating Claude-based implementations should prioritize security audits and API key management practices, particularly for systems handling PHI or connecting to production clinical environments.",
+  "source_url": "https://math.mit.edu/~drew/alpoge-anon-claude/index.html",
+  "source_name": "Math",
+  "velocity_score": 100,
+  "verification": "confirmed",
+  "verified_sources": [
+    "newsdata",
+    "hackernews"
+  ],
+  "tags": [
+    "claude"
+  ]
+}
