@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-16T04:36:27Z",
+  "slug": "gpt-chatgpt-chat-work-and-codex-now-share-usage-limits",
+  "headline": "OpenAI consolidates ChatGPT usage limits across Chat, Work, Codex",
+  "body": "OpenAI has unified usage rate limits across ChatGPT's Chat, Work, and Codex interfaces. This consolidation affects how healthcare organizations manage API consumption across different deployment models. For clinical AI implementations relying on multiple ChatGPT interfaces, teams now face shared quota constraints that require centralized governance planning. Healthcare IT leaders should audit current usage patterns across these interfaces to prevent production disruptions. The change impacts capacity planning for EHR integrations, clinical documentation workflows, and any multi-interface AI implementations currently in development.",
+  "source_url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+  "source_name": "Help",
+  "velocity_score": 100,
+  "verification": "confirmed",
+  "verified_sources": [
+    "newsdata",
+    "hackernews"
+  ],
+  "tags": [
+    "gpt"
+  ]
+}
