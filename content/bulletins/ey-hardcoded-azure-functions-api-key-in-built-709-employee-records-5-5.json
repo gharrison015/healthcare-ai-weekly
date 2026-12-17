@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-17T21:38:09Z",
+  "slug": "ey-hardcoded-azure-functions-api-key-in-built-709-employee-records-5-5",
+  "headline": "Hardcoded API key exposes thousands of employee records via Azure Functions",
+  "body": "A security vulnerability in Built's Azure Functions infrastructure exposed hardcoded API credentials, compromising 709 employee records directly and 5,567 additional records through the breach. For healthcare AI implementations, this incident underscores the critical risk of credential management in cloud-dependent clinical systems where API keys often provide direct access to patient data and EHR integrations. Healthcare organizations deploying AI solutions on Azure or similar platforms must enforce secrets management protocols, automated credential rotation, and infrastructure-as-code practices to prevent similar exposures. This event raises immediate vendor assessment questions for healthcare systems evaluating cloud-based AI vendors on security posture and compliance readiness.",
+  "source_url": "https://www.nonnobis.io/built",
+  "source_name": "Nonnobis",
+  "velocity_score": 100,
+  "verification": "confirmed",
+  "verified_sources": [
+    "newsdata",
+    "hackernews"
+  ],
+  "tags": [
+    "ey"
+  ]
+}
