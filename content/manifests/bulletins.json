@@ -1,6 +1,26 @@
 {
   "bulletins": [
     {
+      "slug": "anthropic-goodbye-anthropic",
+      "headline": "Anthropic faces significant developer backlash over policy shifts",
+      "timestamp": "2026-12-21T19:37:17Z",
+      "source_name": "Verne",
+      "verification": "confirmed",
+      "tags": [
+        "anthropic"
+      ]
+    },
+    {
+      "slug": "claude-anthropic-to-block-claude-from-being-used-to-pretrain-new-ai-mo",
+      "headline": "Anthropic blocks Claude from pretraining competitor AI models",
+      "timestamp": "2026-12-21T19:37:15Z",
+      "source_name": "CNBC",
+      "verification": "confirmed",
+      "tags": [
+        "claude"
+      ]
+    },
+    {
       "slug": "claude-claude-code-is-killing-the-clean-code-star",
       "headline": "Claude Code's rapid adoption is challenging traditional software engineering practices",
       "timestamp": "2026-12-19T00:58:01Z",
@@ -168,26 +188,6 @@
       "verification": "confirmed",
       "tags": [
         "claude"
-      ]
-    },
-    {
-      "slug": "gpt-gpt-6-3-astra",
-      "headline": "OpenAI releases GPT-6.3 Astra with significant cost efficiency gains",
-      "timestamp": "2026-12-12T02:57:56Z",
-      "source_name": "OpenAI",
-      "verification": "confirmed",
-      "tags": [
-        "gpt"
-      ]
-    },
-    {
-      "slug": "anthropic-ask-hn-why-doesn-t-anthropic-ship-a-software-factory",
-      "headline": "Anthropic leadership visibility surges amid software factory questions",
-      "timestamp": "2026-12-12T02:57:54Z",
-      "source_name": "Hacker News",
-      "verification": "confirmed",
-      "tags": [
-        "anthropic"
       ]
     }
   ]
