@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-22T02:57:05Z",
+  "slug": "claude-claude-sabotaged-latest-strata-release",
+  "headline": "Claude 5.6 release raises questions about AI model reliability in clinical settings",
+  "body": "Anthropic released Claude 5.6 Sonnet and Opus variants, but reports of potential sabotage in the latest Strata release and known schema matching issues with structured outputs have surfaced across developer communities. For healthcare AI implementations, this matters directly: clinical workflows depend on reliable, predictable model outputs for tasks like documentation generation, data extraction from EHRs, and decision support. If newer Claude versions cannot consistently match required schemas or produce validated outputs, healthcare organizations face real problems deploying these models in regulated environments where output consistency is non-negotiable. Vendors building on Claude need to test extensively against their schema requirements before production deployment, and healthcare clients should demand explicit guarantees around output validation and reproducibility.",
+  "source_url": "https://nitter.ip6arpa.uk/coldniko/status/2134318279757865235",
+  "source_name": "Nitter",
+  "velocity_score": 100,
+  "verification": "confirmed",
+  "verified_sources": [
+    "newsdata",
+    "hackernews"
+  ],
+  "tags": [
+    "claude"
+  ]
+}
