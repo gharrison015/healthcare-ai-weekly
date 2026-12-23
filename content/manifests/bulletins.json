@@ -1,6 +1,26 @@
 {
   "bulletins": [
     {
+      "slug": "claude-tell-hn-claude-is-stopping-my-everything",
+      "headline": "Claude's latest updates create friction for production healthcare AI systems",
+      "timestamp": "2026-12-23T16:57:10Z",
+      "source_name": "Hacker News",
+      "verification": "confirmed",
+      "tags": [
+        "claude"
+      ]
+    },
+    {
+      "slug": "anthropic-anthropic-is-speedrunning-the-trust-problem",
+      "headline": "Anthropic faces scrutiny over trust and transparency in AI systems",
+      "timestamp": "2026-12-23T16:57:08Z",
+      "source_name": "Hacker News",
+      "verification": "confirmed",
+      "tags": [
+        "anthropic"
+      ]
+    },
+    {
       "slug": "google-google-got-gemini-back-to-the-frontier",
       "headline": "Google pushes Gemini capabilities forward amid competitive AI frontier race",
       "timestamp": "2026-12-22T22:37:55Z",
@@ -198,26 +218,6 @@
       "verification": "confirmed",
       "tags": [
         "gpt"
-      ]
-    },
-    {
-      "slug": "gpt-chatgpt-chat-work-and-codex-now-share-usage-limits",
-      "headline": "OpenAI consolidates ChatGPT usage limits across Chat, Work, Codex",
-      "timestamp": "2026-12-16T04:36:27Z",
-      "source_name": "Help",
-      "verification": "confirmed",
-      "tags": [
-        "gpt"
-      ]
-    },
-    {
-      "slug": "claude-disrupting-claude-s-use-in-a-deceptive-recruitment-operation-fo",
-      "headline": "Claude's security vulnerabilities exposed across recruitment fraud and production systems",
-      "timestamp": "2026-12-16T04:36:25Z",
-      "source_name": "Anthropic",
-      "verification": "confirmed",
-      "tags": [
-        "claude"
       ]
     }
   ]

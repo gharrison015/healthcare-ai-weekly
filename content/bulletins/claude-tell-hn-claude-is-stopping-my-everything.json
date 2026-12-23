@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-23T16:57:10Z",
+  "slug": "claude-tell-hn-claude-is-stopping-my-everything",
+  "headline": "Claude's latest updates create friction for production healthcare AI systems",
+  "body": "Anthropic's recent Claude releases are generating significant developer pushback over mandatory data retention policies, removed JSON output guarantees, and billing changes for failed requests. For healthcare AI implementations, these shifts directly impact clinical workflow reliability and cost predictability in EHR integrations and real-time diagnostic support systems. The mandatory data retention requirement raises compliance concerns for HIPAA-sensitive applications where data minimization is a core security principle. Healthcare organizations currently evaluating or deploying Claude-based solutions need to reassess operational costs and governance requirements before expanding production use, particularly in value-based care settings where system reliability directly affects revenue cycle integrity.",
+  "source_url": "https://news.ycombinator.com/item?id=51019938",
+  "source_name": "Hacker News",
+  "velocity_score": 100,
+  "verification": "confirmed",
+  "verified_sources": [
+    "newsdata",
+    "hackernews"
+  ],
+  "tags": [
+    "claude"
+  ]
+}
