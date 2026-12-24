@@ -30,6 +30,7 @@ import argparse
 import json
 import logging
 import os
+import socket
 import sys
 from datetime import datetime, timezone
 
@@ -50,6 +51,9 @@ from bulletin.credibility_checker import check_credibility
 from bulletin.bulletin_generator import generate_bulletin, save_bulletin
 
 logger = logging.getLogger(__name__)
+
+# Some monitors call feedparser.parse(url), which has no timeout of its own.
+socket.setdefaulttimeout(20)
 
 
 def load_config(config_path="bulletin/bulletin_config.json"):

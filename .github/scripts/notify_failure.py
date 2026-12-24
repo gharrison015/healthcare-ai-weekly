@@ -45,9 +45,9 @@ def main() -> int:
       <li>Trigger: {trigger}</li>
       <li>Run: <a href="{run_url}">{run_url}</a></li>
     </ul>
-    <p>The backup cron (Fri 13:00 UTC) will retry automatically if this
-    is the primary 09:00 UTC run. If the backup also fails, manually
-    dispatch the workflow with dry_run unchecked.</p>
+    <p>Later Friday morning runs retry only if GitHub starts one. If no
+    issue appears, fix the cause and run the workflow by hand with
+    dry_run unchecked.</p>
     """.strip()
 
     body = json.dumps({
@@ -63,6 +63,8 @@ def main() -> int:
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
+            # Without this, urllib's default agent is blocked (403, code 1010).
+            "User-Agent": "healthcare-ai-weekly/1.0",
         },
         method="POST",
     )

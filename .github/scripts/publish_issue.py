@@ -63,9 +63,11 @@ def upsert_manifest(manifest_path: Path, entry: dict) -> None:
         manifest = json.loads(manifest_path.read_text())
     else:
         manifest = []
-    # Drop any existing entry for this date, then put the new one on top.
+    # Replace any existing entry for this date. Sorted newest first, so a
+    # backfilled issue lands in its proper place.
     filtered = [e for e in manifest if e.get("date") != entry["date"]]
-    filtered.insert(0, entry)
+    filtered.append(entry)
+    filtered.sort(key=lambda e: e.get("date", ""), reverse=True)
     manifest_path.write_text(json.dumps(filtered, indent=2) + "\n")
 
 
@@ -84,7 +86,8 @@ def detect_firm(story: dict) -> str | None:
         (story.get("source_article") or {}).get("title", ""),
     ]).lower()
     for firm in TRACKED_FIRMS:
-        if firm.lower() in haystack:
+        # Whole words only, so "they" is not read as EY.
+        if re.search(rf"(?<![a-z0-9]){re.escape(firm.lower())}(?![a-z0-9])", haystack):
             return firm
     return None
 
@@ -119,7 +122,8 @@ def upsert_ci_manifest(manifest_path: Path, entries: list[dict]) -> None:
         {k: e[k] for k in ("slug", "headline", "firm", "relevance", "published_date")}
         for e in entries
     ]
-    manifest_path.write_text(json.dumps(manifest_entries + kept, indent=2) + "\n")
+    merged = sorted(manifest_entries + kept, key=lambda e: e.get("published_date", ""), reverse=True)
+    manifest_path.write_text(json.dumps(merged, indent=2) + "\n")
 
 
 def publish_consulting_intelligence(curated: dict, date_str: str) -> int:

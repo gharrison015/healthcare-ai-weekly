@@ -152,12 +152,17 @@ def fetch_subscribers(supabase_url: str, supabase_key: str) -> list[dict]:
         "apikey": supabase_key,
         "Authorization": f"Bearer {supabase_key}",
     })
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            return json.loads(resp.read())
-    except urllib.error.URLError as e:
-        print(f"warning: failed to fetch subscribers: {e}")
-        return []
+    # Raise if the database stays unreachable. Returning [] here used to mail
+    # only Greg and report success.
+    for attempt in range(1, 4):
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                return json.loads(resp.read())
+        except OSError as e:  # URLError, HTTPError and timeouts
+            print(f"warning: subscriber fetch attempt {attempt} failed: {e}")
+            if attempt == 3:
+                raise RuntimeError("could not read subscribers, nothing sent") from e
+            time.sleep(5)
 
 
 def inject_unsubscribe(html_body: str, unsub_token: str | None) -> str:

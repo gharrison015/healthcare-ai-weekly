@@ -10,7 +10,7 @@ def test_sources_json_is_valid():
     assert "keywords" in data
     for feed in data["feeds"]:
         assert "name" in feed
-        assert "url" in feed
+        assert feed["site"].startswith("site:")  # fallback and backfill search
         assert "tier" in feed
         assert "category" in feed
 
