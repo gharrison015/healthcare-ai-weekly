@@ -22,6 +22,8 @@ def test_company_names_match_whole_words_only():
     publish = load("publish_issue")
     assert publish.detect_firm({"headline": "They surveyed hospitals"}) is None
     assert publish.detect_firm({"headline": "EY buys a startup"}) == "EY"
+    assert publish.detect_firm({"headline": "PwC signs AWS deal", "so_what": "Deloitte should worry"}) == "PwC"
+    assert publish.detect_firm({"headline": "FTI hires AI lead", "so_what": "Deloitte should worry"}) is None
 
 def test_manifest_stays_newest_first_after_backfill(tmp_path):
     path = tmp_path / "issues.json"

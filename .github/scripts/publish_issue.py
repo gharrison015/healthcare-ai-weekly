@@ -77,18 +77,21 @@ def slugify(text: str, max_len: int = 80) -> str:
 
 
 def detect_firm(story: dict) -> str | None:
-    """Find which tracked firm is the subject of this CI story."""
-    haystack = " ".join([
-        story.get("headline", ""),
-        story.get("so_what", ""),
-        story.get("consulting_signal", ""),
-        (story.get("source_article") or {}).get("source", ""),
-        (story.get("source_article") or {}).get("title", ""),
-    ]).lower()
-    for firm in TRACKED_FIRMS:
-        # Whole words only, so "they" is not read as EY.
-        if re.search(rf"(?<![a-z0-9]){re.escape(firm.lower())}(?![a-z0-9])", haystack):
-            return firm
+    """Return the tracked firm named first in the headline, else in the source title.
+
+    The commentary fields are ignored: they name competitors, which filed PwC
+    and FTI stories under Deloitte.
+    """
+    source_title = (story.get("source_article") or {}).get("title", "")
+    for text in (story.get("headline", ""), source_title):
+        found = []
+        for firm in TRACKED_FIRMS:
+            # Whole words only, so "they" is not read as EY.
+            match = re.search(rf"(?<![a-z0-9]){re.escape(firm.lower())}(?![a-z0-9])", text.lower())
+            if match:
+                found.append((match.start(), -len(firm), firm))
+        if found:
+            return min(found)[2]
     return None
 
 

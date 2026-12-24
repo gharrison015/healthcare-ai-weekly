@@ -149,6 +149,27 @@ def request_json(client, prompt, attempts=3):
             if attempt == attempts:
                 raise
 
+def pin_source_links(curated, articles):
+    """Copy each story's link from the collected article it cites.
+
+    Claude retypes the long Google News links and sometimes gets a character
+    wrong, which breaks them. Stories citing no collected article are dropped.
+    """
+    by_id = {a["id"]: a for a in articles}
+    by_url = {a["url"]: a for a in articles}
+    for section, stories in curated.get("sections", {}).items():
+        kept = []
+        for story in stories:
+            source = story.get("source_article") or {}
+            article = by_id.get(source.get("id")) or by_url.get(source.get("url"))
+            if article is None:
+                print(f"::warning title=Curator::dropped story with no matching source: {story.get('headline')}")
+                continue
+            source["url"] = article["url"]
+            kept.append(story)
+        curated["sections"][section] = kept
+    return curated
+
 def run_curator(raw_data_path, output_path, persona_path="curator/persona.md",
                 guardrails_path="curator/guardrails.json", feedback_path="curator/feedback.md",
                 delta_path=None):
@@ -197,7 +218,8 @@ def run_curator(raw_data_path, output_path, persona_path="curator/persona.md",
             return [strip_em_dashes(item) for item in obj]
         return obj
 
-    curated = strip_em_dashes(curated)
+    # After strip_em_dashes, which would alter links containing "--".
+    curated = pin_source_links(strip_em_dashes(curated), articles)
 
     with open(output_path, "w") as f:
         json.dump(curated, f, indent=2)

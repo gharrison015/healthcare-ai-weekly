@@ -73,3 +73,14 @@ def test_request_json_retries_truncated_reply():
     final = client.messages.stream.return_value.__enter__.return_value.get_final_message
     final.side_effect = [reply('{"a": "cut o'), reply('```json\n{"a": 1}\n```')]
     assert request_json(client, "p") == {"a": 1}
+
+
+def test_links_come_from_the_collected_article():
+    from curator.curator_agent import pin_source_links
+    articles = [{"id": "a", "url": "https://news/x--RIGHT?oc=5"}]
+    curated = {"sections": {"top_stories": [
+        {"headline": "ok", "source_article": {"id": "a", "url": "https://news/x,WRONG"}},
+        {"headline": "invented", "source_article": {"id": "zzz", "url": "https://nowhere"}},
+    ]}}
+    stories = pin_source_links(curated, articles)["sections"]["top_stories"]
+    assert [s["source_article"]["url"] for s in stories] == ["https://news/x--RIGHT?oc=5"]
