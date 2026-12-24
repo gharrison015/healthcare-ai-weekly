@@ -24,7 +24,10 @@ Automated weekly newsletter pipeline that curates AI-in-healthcare news and deli
 ## Automation
 
 - **Friday newsletter**: GitHub Actions (`.github/workflows/weekly-newsletter.yml`), Fridays 5am ET
-- **Bulletin monitor**: Anthropic cloud trigger `trig_01Jr3zP4zvYRnvKo2MmHAeto`, every 4 hours weekdays
+- **Bulletin monitor**: GitHub Actions (`.github/workflows/bulletin-monitor.yml`), every 4 hours weekdays. The old cloud trigger is disabled.
+- **QC**: every issue goes through the fact-check loop (`pipeline/qc/fact_check.py`) and the final gate (`pipeline/qc/gate.py`) before the send. A failure sends nothing and emails Greg.
+- **Thursday rehearsal**: `.github/workflows/newsletter-rehearsal.yml` builds the full issue without sending; it emails Greg only if something breaks.
+- **Tests**: `.github/workflows/tests.yml` on every code push
 
 ## Integration
 

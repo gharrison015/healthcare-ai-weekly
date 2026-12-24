@@ -1,5 +1,7 @@
 # Bulletin Monitor Cloud Trigger — Prompt
 
+**Retired 2026-12-24.** `.github/workflows/bulletin-monitor.yml` does this job. The cloud trigger is disabled; do not re-enable it.
+
 This is the text to paste into `trig_01Jr3zP4zvYRnvKo2MmHAeto` at https://claude.ai/code/scheduled/trig_01Jr3zP4zvYRnvKo2MmHAeto
 
 **Why this version:** Replaces the old prompt that did manual source queries and had no heartbeat. The new prompt:
@@ -26,7 +28,7 @@ SETUP:
 cd healthcare-ai-weekly/pipeline
 python3 -m venv venv && source venv/bin/activate
 pip install -q -r requirements.txt
-echo 'NEWSDATA_API_KEY=pub_c144dad1399648cf86abc01b99ffaa44' > .env
+echo 'NEWSDATA_API_KEY=<NEWSDATA_API_KEY>' > .env
 
 STEP 1 — Run the cloud-mode pipeline:
 python -m bulletin.bulletin_pipeline --cloud-mode

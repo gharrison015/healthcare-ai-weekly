@@ -50,7 +50,7 @@ concurrency:
 jobs:
   newsletter:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repo
@@ -140,10 +140,25 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python pipeline.py --date ${{ steps.date.outputs.date }} --stage curator
 
+      # Checks every claim against the sources, corrects, and checks again
+      # until clean. If it cannot finish, nothing is sent and Greg is alerted.
+      - name: Fact-check loop
+        if: steps.guard.outputs.skip != 'true'
+        timeout-minutes: 20
+        working-directory: pipeline
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python pipeline.py --date ${{ steps.date.outputs.date }} --stage qc
+
       - name: Run generator
         if: steps.guard.outputs.skip != 'true'
         working-directory: pipeline
         run: python pipeline.py --date ${{ steps.date.outputs.date }} --stage generator
+
+      - name: Final gate
+        if: steps.guard.outputs.skip != 'true'
+        working-directory: pipeline
+        run: python -m qc.gate ${{ steps.date.outputs.date }}
 
       - name: Publish to content/
         if: steps.guard.outputs.skip != 'true'
@@ -200,6 +215,8 @@ jobs:
             pipeline/data/issues/${{ steps.date.outputs.date }}/email.html
             pipeline/data/issues/${{ steps.date.outputs.date }}/index.html
             pipeline/data/curated/${{ steps.date.outputs.date }}.json
+            pipeline/data/qc/${{ steps.date.outputs.date }}.json
+            pipeline/data/raw/${{ steps.date.outputs.date }}.json
           retention-days: 14
           if-no-files-found: warn
 

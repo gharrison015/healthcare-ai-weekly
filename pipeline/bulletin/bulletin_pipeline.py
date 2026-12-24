@@ -114,8 +114,10 @@ def collect_all_sources(config_path="bulletin/bulletin_config.json"):
         except Exception as e:
             logger.warning("Newsdata monitor failed: %s", e)
 
-    # Reddit (works without auth, better with)
-    if sources_config.get("reddit", {}).get("enabled", True):
+    # Reddit refuses anonymous requests, so skip it until an API key is set.
+    if not RedditMonitor()._has_credentials():
+        print("  Reddit: skipped, no API key")
+    elif sources_config.get("reddit", {}).get("enabled", True):
         keywords = sources_config["reddit"].get("keywords", ["healthcare AI"])
         subreddits = sources_config["reddit"].get("subreddits")
         try:

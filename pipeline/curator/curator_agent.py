@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from dotenv import load_dotenv
 from anthropic import Anthropic
 
@@ -41,17 +42,17 @@ Review this feedback and let it guide your editorial decisions. This is how the 
         if delta.get("recurring_companies"):
             prompt += "Recurring companies (appeared in multiple recent issues):\n"
             for c in delta["recurring_companies"]:
-                prompt += f"- {c['name']}: appeared {c['weeks_appeared']} weeks\n"
+                prompt += f"- {c['name']}: in {c['weeks_appeared']} of the last {delta.get('weeks_analyzed', 0)} issues\n"
         if delta.get("recurring_themes"):
             prompt += "\nRecurring themes:\n"
             for t in delta["recurring_themes"]:
                 prompt += f"- {t['theme']}: {t['weeks_appeared']} weeks ({t.get('trend', 'stable')})\n"
         if delta.get("dropped_threads"):
-            prompt += "\nDropped threads (stories that went silent):\n"
+            prompt += "\nCovered repeatedly in past issues, but not in the last two or more:\n"
             for d in delta["dropped_threads"]:
                 prompt += f"- {d['story']}: last seen {d['last_seen']}, silent {d['weeks_silent']} weeks\n"
         if delta.get("new_entrants"):
-            prompt += f"\nNew this week: {', '.join(delta['new_entrants'])}\n"
+            prompt += f"\nIn the news this week but not in recent issues: {', '.join(delta['new_entrants'])}\n"
         prompt += "\nUse this context to optionally include a trend_watch section if patterns are strong enough.\n\n"
 
     prompt += f"""# THIS WEEK'S ARTICLES
@@ -149,6 +150,16 @@ def request_json(client, prompt, attempts=3):
             if attempt == attempts:
                 raise
 
+def strip_em_dashes(obj):
+    """Replace em and en dashes in every string value."""
+    if isinstance(obj, str):
+        return re.sub(r"\s*(?:\u2014|--)\s*", ", ", re.sub(r"(?<=\d)\u2013(?=\d)", "-", obj)).replace("\u2013", ",")
+    if isinstance(obj, dict):
+        return {k: strip_em_dashes(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [strip_em_dashes(item) for item in obj]
+    return obj
+
 def pin_source_links(curated, articles):
     """Copy each story's link from the collected article it cites.
 
@@ -207,16 +218,6 @@ def run_curator(raw_data_path, output_path, persona_path="curator/persona.md",
 
     curated["issue_date"] = raw_data.get("collection_date", "")
     curated["week_range"] = raw_data.get("week_range", "")
-
-    # Strip em dashes from all string values
-    def strip_em_dashes(obj):
-        if isinstance(obj, str):
-            return obj.replace("\u2014", ",").replace("\u2013", ",").replace(" -- ", ", ").replace("--", ",")
-        elif isinstance(obj, dict):
-            return {k: strip_em_dashes(v) for k, v in obj.items()}
-        elif isinstance(obj, list):
-            return [strip_em_dashes(item) for item in obj]
-        return obj
 
     # After strip_em_dashes, which would alter links containing "--".
     curated = pin_source_links(strip_em_dashes(curated), articles)

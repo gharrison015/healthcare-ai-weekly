@@ -26,6 +26,7 @@ def get_data_paths(date_str):
         "raw": f"data/raw/{date_str}.json",
         "curated": f"data/curated/{date_str}.json",
         "delta": f"data/curated/{date_str}-delta.json",
+        "qc": f"data/qc/{date_str}.json",
         "issue_dir": f"data/issues/{date_str}",
         "email_html": f"data/issues/{date_str}/email.html",
         "doc_html": f"data/issues/{date_str}/index.html",
@@ -68,7 +69,7 @@ def run_delta(date_str, paths):
 
     from data.curated.delta_tracker import load_history, compute_delta
 
-    history = load_history("data/curated")
+    history = load_history("../content/issues", before=date_str)
 
     raw_articles = []
     if os.path.exists(paths["raw"]):
@@ -108,6 +109,33 @@ def run_curator(date_str, paths):
     print(f"Curated {story_count} stories across all sections")
     print(f"Saved to {paths['curated']}")
     return curated
+
+def run_qc(date_str, paths):
+    print(f"\n{'='*60}")
+    print(f"STAGE 2.5: FACT CHECK LOOP")
+    print(f"{'='*60}")
+
+    from anthropic import Anthropic
+    from data.curated.delta_tracker import load_history, past_headlines
+    from qc.fact_check import check_issue
+
+    with open(paths["raw"]) as f:
+        articles = json.load(f).get("articles", [])
+    with open(paths["curated"]) as f:
+        curated = json.load(f)
+
+    history = load_history("../content/issues", before=date_str)
+    curated, report = check_issue(Anthropic(), curated, articles, past_headlines(history))
+
+    with open(paths["curated"], "w") as f:
+        json.dump(curated, f, indent=2)
+    # The final gate compares this copy with what is about to be sent.
+    report["issue"] = curated
+    os.makedirs(os.path.dirname(paths["qc"]), exist_ok=True)
+    with open(paths["qc"], "w") as f:
+        json.dump(report, f, indent=2)
+    print(f"Saved to {paths['qc']}")
+    return report
 
 def run_generator(date_str, paths):
     print(f"\n{'='*60}")
@@ -214,7 +242,7 @@ def main():
     parser = argparse.ArgumentParser(description="Healthcare AI Weekly Newsletter Pipeline")
     parser.add_argument("--date", default=datetime.now().strftime("%Y-%m-%d"),
                         help="Issue date (YYYY-MM-DD), defaults to today")
-    parser.add_argument("--stage", choices=["collector", "curator", "generator", "distributor", "all"],
+    parser.add_argument("--stage", choices=["collector", "curator", "qc", "generator", "distributor", "all"],
                         default="all", help="Run a specific stage or all")
     parser.add_argument("--skip-send", action="store_true", help="Skip email send (for testing)")
     args = parser.parse_args()
@@ -231,6 +259,9 @@ def main():
     if args.stage in ("curator", "all"):
         run_delta(date_str, paths)
         run_curator(date_str, paths)
+
+    if args.stage in ("qc", "all"):
+        run_qc(date_str, paths)
 
     if args.stage in ("generator", "all"):
         run_generator(date_str, paths)

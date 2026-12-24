@@ -35,7 +35,7 @@ def test_render_email_contains_all_sections():
     }
     html = render_email(curated)
     assert "Epic Launches AI Agent" in html
-    assert "act_now" in html.lower() or "Act Now" in html
+    assert "Epic just changed the game." in html
     assert "VBC" in html or "CMS Updates" in html
     assert "Abridge" in html
     assert "Claude 4" in html

@@ -2,7 +2,7 @@ import json
 import os
 import tempfile
 
-from bulletin.bulletin_generator import slugify, strip_em_dashes, save_bulletin
+from bulletin.bulletin_generator import slugify, strip_formatting as strip_em_dashes, save_bulletin
 
 
 def test_slugify_basic():

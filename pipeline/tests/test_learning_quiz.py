@@ -8,7 +8,7 @@ from learning.quiz_generator import normalize_quiz_questions, validate_question,
 def test_strip_em_dashes_em():
     """Em dash (U+2014) should be replaced."""
     assert "\u2014" not in strip_em_dashes("Hello \u2014 world")
-    assert strip_em_dashes("Hello \u2014 world") == "Hello  -  world"
+    assert strip_em_dashes("Hello \u2014 world") == "Hello - world"
 
 
 def test_strip_em_dashes_en():

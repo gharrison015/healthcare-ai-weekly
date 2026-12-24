@@ -49,3 +49,12 @@ def test_backfill_workflow_cannot_email():
     text = (ROOT / ".github/workflows/backfill-issue.yml").read_text(encoding="utf-8")
     for forbidden in ("secrets.RESEND", "secrets.SUPABASE", "send_newsletter", "resend_issue"):
         assert forbidden not in text
+
+def test_rehearsal_cannot_reach_subscribers():
+    text = (ROOT / ".github/workflows/newsletter-rehearsal.yml").read_text(encoding="utf-8")
+    for forbidden in ("secrets.SUPABASE", "send_newsletter", "resend_issue", "contents: write"):
+        assert forbidden not in text
+
+def test_nothing_is_sent_before_the_checks():
+    text = (ROOT / ".github/workflows/weekly-newsletter.yml").read_text(encoding="utf-8")
+    assert text.index("--stage qc") < text.index("qc.gate") < text.index("send_newsletter.py")

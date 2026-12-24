@@ -28,7 +28,7 @@ concurrency:
 jobs:
   backfill:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       # One at a time when publishing, so pushes do not collide.
@@ -56,9 +56,10 @@ jobs:
           TODAY="$(date -u '+%Y-%m-%d')"
           [[ "$DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$DATE" < "$TODAY" ]] || { echo "::error::$DATE is not a past date"; exit 1; }
           [ ! -e "content/issues/$DATE" ] || { echo "::error::$DATE is already published"; exit 1; }
-          for STAGE in collector curator generator; do
+          for STAGE in collector curator qc generator; do
             (cd pipeline && timeout 25m python pipeline.py --date "$DATE" --stage "$STAGE")
           done
+          (cd pipeline && python -m qc.gate "$DATE")
           python .github/scripts/publish_issue.py "$DATE"
 
       - uses: actions/upload-artifact@v4
@@ -69,6 +70,7 @@ jobs:
             content/issues/${{ matrix.date }}
             pipeline/data/raw/${{ matrix.date }}.json
             pipeline/data/curated/${{ matrix.date }}.json
+            pipeline/data/qc/${{ matrix.date }}.json
           retention-days: 14
 
       - name: Push to the website
