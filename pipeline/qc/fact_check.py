@@ -4,7 +4,8 @@ Runs between the curator and the generator. A second, stronger model reads the
 whole issue beside the collected articles and returns the exact words that the
 sources do not support, with corrected wording. Corrections are applied and the
 issue is checked again until it comes back clean. Anything still flagged on the
-last round is cut, so an unsupported claim is never sent.
+last round is replaced with the checker's own wording, or cut if it has none,
+so the flagged words are never sent.
 """
 
 import copy
@@ -16,7 +17,7 @@ from curator.curator_agent import strip_em_dashes
 MODEL = "claude-opus-5-6"
 EFFORT = "medium"
 MAX_TOKENS = 64000
-MAX_ROUNDS = 4  # the last round cuts instead of rewording
+MAX_ROUNDS = 4  # headlines still wrong on the last round fall back to the source title
 
 STORY_FIELDS = ["headline", "email_summary", "one_liner", "so_what", "risk_angle",
                 "consulting_signal", "deep_dive_notes", "explainer"]
@@ -159,7 +160,9 @@ def apply_problems(curated, problems, cut=False):
         if container is None or not p["quote"] or p["quote"] not in (container[key] or ""):
             unplaced.append(p)
             continue
-        if not cut:
+        # Cutting a whole sentence strands the ones after it ("That is a smart
+        # bet."), so even on the last round the checker's wording is preferred.
+        if not cut or (key != "headline" and p["quote"] not in p["replacement"]):
             new = container[key].replace(p["quote"], p["replacement"], 1)
             container[key] = strip_em_dashes(re.sub(r" {2,}", " ", new)).strip()
         elif key == "headline":
@@ -189,7 +192,7 @@ def check_issue(client, curated, articles, past_headlines=(), max_rounds=MAX_ROU
         problems = find_problems(client, curated, articles, list(past_headlines))
         last = number == max_rounds
         unplaced = apply_problems(curated, problems, cut=last)
-        rounds.append({"round": number, "action": "cut" if last else "reworded",
+        rounds.append({"round": number, "action": "final" if last else "reworded",
                        "problems": problems, "unplaced": len(unplaced)})
         print(f"Fact check round {number}: {len(problems)} problem(s)")
         for p in problems:

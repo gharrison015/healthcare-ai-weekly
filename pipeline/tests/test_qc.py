@@ -47,6 +47,12 @@ def test_last_round_cuts_what_is_still_wrong():
     assert story["headline"] == "AI models could get better at evading oversight"
     assert story["email_summary"] == "That matters."
 
+def test_last_round_uses_the_checkers_wording_so_no_sentence_is_stranded():
+    bad = [problem("top_stories.0.email_summary", "40% of the time", "in tests")]
+    before = issue()["sections"]["top_stories"][0]["email_summary"]
+    fixed, _ = fact_check.check_issue(client_returning(bad), issue(), ARTICLES, max_rounds=1)
+    assert fixed["sections"]["top_stories"][0]["email_summary"] == before.replace("40% of the time", "in tests")
+
 def test_claim_that_cannot_be_removed_stops_the_issue():
     with pytest.raises(RuntimeError):
         fact_check.check_issue(client_returning([problem("top_stories.0.headline", "not in the text")]),
