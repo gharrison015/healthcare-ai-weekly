@@ -50,6 +50,8 @@ Report a problem when the text:
 - states a specific fact that no article supports: a number, date, amount, name, quote, motive, cause, product feature, contract term, study finding, or what an unread article says or shows;
 - credits a claim to the wrong organization or publication, or joins two articles into a link that neither one reports;
 - says something negative about a named company or person beyond what the source reports;
+- has a headline that its own cited source does not support, even if another article does, since readers click through to that source;
+- talks about how the newsletter is made or how little the writer saw ("the headline does not say", "the summary does not explain", "not tracked in prior issues"). Cut it, or turn it into a question worth asking;
 - makes a claim about earlier weeks that the list of past headlines does not support.
 
 Do NOT report:
@@ -61,7 +63,7 @@ For each problem give:
 - field: the field name exactly as shown in square brackets, without the brackets;
 - quote: the shortest run of words that has to change, copied character for character from that field. For a headline, quote the whole headline;
 - why: one short sentence;
-- replacement: text that drops into the same place, supported by the sources, reads naturally with the words around it, and keeps the direct voice. Plain sentences, no em dashes. Headlines stay under 12 words. Use an empty string to delete the quote.
+- replacement: text that drops into the same place, supported by the sources, reads naturally with the words around it, and keeps the direct voice. Plain sentences, no em dashes. Headlines stay under 12 words. Never mention headlines, summaries, sources you could not read, or this fact check. Use an empty string to delete the quote.
 
 If everything holds up, return an empty list. That is the right answer for a clean issue."""
 

@@ -63,7 +63,7 @@ Below are all articles collected this week. Select, rank, and annotate the ones 
 
 # WHAT YOU KNOW AND WHAT YOU DO NOT
 
-For most articles you have only the headline. You have not read the story. Write from the headline and never describe what the article "found", "shows" or "details" beyond it. Do not fill the gap with how a product works, why a company acted, who was involved, contract terms, or numbers. Be as blunt as you like about what it means, but make plain that the view is yours ("My read is...", "I would ask...") and put it as advice or a question, not as news. A story with little source detail should simply be shorter. Every issue is fact-checked line by line against these articles after you write it.
+For most articles you have only the headline. You have not read the story. Write from the headline and never describe what the article "found", "shows" or "details" beyond it. Do not fill the gap with how a product works, why a company acted, who was involved, contract terms, or numbers. Be as blunt as you like about what it means, but make plain that the view is yours ("My read is...", "I would ask...") and put it as advice or a question, not as news. A story with little source detail should simply be shorter. Never tell the reader that you saw only a headline or that a summary lacked detail. Cite the article that best supports your headline. Every issue is fact-checked line by line against these articles after you write it.
 
 # YOUR OUTPUT
 
