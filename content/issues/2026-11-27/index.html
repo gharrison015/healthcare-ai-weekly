@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Healthcare AI Weekly Deep Dive — November 20 - November 27, 2026</title>
+<style>
+  @font-face { font-family: 'Aptos'; src: local('Aptos'), local('Aptos Display'), local('Calibri'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Aptos, Calibri, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; color: #111827; min-height: 100vh; }
+  html { background: #f0f2f5; }
+
+  /* Ambient mesh gradient */
+  .ambient-bg {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    background: linear-gradient(135deg, #e8edf5 0%, #dfe6f0 30%, #eae4f0 60%, #e0eaf5 100%);
+  }
+  .ambient-bg::before, .ambient-bg::after {
+    content: ""; position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4;
+    animation: ambient-drift 20s ease-in-out infinite alternate;
+  }
+  .ambient-bg::before { width: 600px; height: 600px; background: radial-gradient(circle, rgba(14, 165, 233, 0.25), transparent 70%); top: -10%; right: -5%; }
+  .ambient-bg::after { width: 500px; height: 500px; background: radial-gradient(circle, rgba(139, 92, 246, 0.2), transparent 70%); bottom: -10%; left: -5%; animation-delay: -10s; }
+  @keyframes ambient-drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(30px, -20px) scale(1.1); } }
+
+  /* Glass surfaces */
+  .glass {
+    background: rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 8px 32px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 16px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .glass-card:hover {
+    background: rgba(255, 255, 255, 0.65);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    transform: translateY(-1px);
+  }
+
+  /* Layout */
+  .container { padding: 0 40px; }
+  @media (max-width: 640px) { .container { padding: 0 16px; } }
+
+  /* Header */
+  .header { padding: 48px 0 32px; }
+  .header h1 { font-size: 38px; font-weight: 800; color: #0F1D35; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .header .subtitle { font-size: 16px; color: #6b7280; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 20px; }
+  .header .summary { font-size: 20px; line-height: 1.6; color: #374151; }
+  .back-link { display: inline-block; font-size: 20px; color: #0284C7; text-decoration: none; font-weight: 700; margin-bottom: 20px; padding: 8px 16px; border-radius: 8px; background: rgba(2, 132, 199, 0.08); border: 1px solid rgba(2, 132, 199, 0.15); }
+  .back-link:hover { text-decoration: underline; }
+
+  /* TOC */
+  .toc { border-radius: 16px; padding: 20px 24px; margin-bottom: 24px; }
+  .toc-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8; margin-bottom: 10px; }
+  .toc a { display: inline-block; font-size: 16px; color: #0284C7; text-decoration: none; padding: 4px 16px 4px 0; font-weight: 600; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* Section boxes */
+  .section-box { border-radius: 20px; padding: 32px; margin-bottom: 20px; }
+  .section-header { font-size: 24px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #0F1D35; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid #0284C7; }
+
+  /* Story cards */
+  .story-card { border-radius: 14px; padding: 24px 28px; margin-bottom: 12px; }
+  .story-card:last-child { margin-bottom: 0; }
+
+  .badge { display: inline-block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; padding: 4px 10px; border-radius: 6px; margin-bottom: 10px; }
+  .badge-impact { background: rgba(220, 38, 38, 0.1); color: #dc2626; border: 1px solid rgba(220, 38, 38, 0.2); }
+  .badge-emerging { background: rgba(2, 132, 199, 0.1); color: #0284C7; border: 1px solid rgba(2, 132, 199, 0.2); }
+
+  .story-headline { font-size: 24px; font-weight: 700; color: #0F1D35; margin-bottom: 10px; line-height: 1.3; }
+  .story-headline a { color: #0F1D35; text-decoration: none; }
+  .story-headline a:hover { color: #0284C7; }
+  .so-what { font-size: 18px; font-weight: 600; color: #6b7280; margin-bottom: 12px; font-style: italic; }
+  .deep-dive-text { font-size: 18px; line-height: 1.7; color: #374151; }
+  .risk-angle {
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    padding: 14px 18px; border-radius: 10px;
+    font-size: 17px; margin-top: 14px; color: #92400e;
+  }
+  .risk-angle strong { color: #78350f; }
+  .source-link { font-size: 14px; color: #94a3b8; margin-top: 14px; }
+  .source-link a { color: #0284C7; text-decoration: none; font-weight: 600; }
+  .source-link a:hover { text-decoration: underline; }
+
+  /* DYK */
+  .dyk-card { border-radius: 14px; padding: 24px 28px; margin-bottom: 12px; }
+  .dyk-card:last-child { margin-bottom: 0; }
+  .dyk-card h3 { font-size: 22px; font-weight: 700; color: #0F1D35; margin-bottom: 10px; }
+  .dyk-card .explainer { font-size: 18px; line-height: 1.7; color: #374151; }
+
+  /* Trend */
+  .trend-box { border-radius: 20px; padding: 28px 32px; margin-bottom: 20px; border: 2px solid rgba(2, 132, 199, 0.2); }
+  .trend-label { font-size: 24px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #0284C7; margin-bottom: 8px; }
+  .trend-text { font-size: 18px; line-height: 1.6; color: #374151; }
+
+  /* Sources */
+  .sources-box { border-radius: 16px; padding: 24px 28px; margin-bottom: 20px; }
+  .sources-box h2 { font-size: 16px; text-transform: uppercase; letter-spacing: 1.5px; color: #94a3b8; margin-bottom: 14px; font-weight: 800; }
+  .sources-box ul { list-style: none; padding: 0; columns: 2; column-gap: 24px; }
+  .sources-box li { font-size: 14px; color: #6b7280; padding: 4px 0; break-inside: avoid; }
+  .sources-box li a { color: #0284C7; text-decoration: none; }
+  .sources-box li a:hover { text-decoration: underline; }
+  .sources-box li .src-name { color: #94a3b8; font-size: 12px; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 24px 0 48px; font-size: 15px; color: #94a3b8; }
+
+  /* Floating CTA */
+  .fab-container { position: fixed; bottom: 32px; right: 32px; z-index: 100; display: flex; align-items: center; gap: 0; }
+  .fab-label {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    padding: 10px 20px; border-radius: 24px 0 0 24px;
+    font-size: 15px; font-weight: 700; color: #0F1D35; white-space: nowrap;
+    opacity: 0; transform: translateX(20px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none;
+  }
+  .fab-container:hover .fab-label { opacity: 1; transform: translateX(0); pointer-events: auto; }
+  .fab-button {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, #0284C7, #0F1D35);
+    border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 24px rgba(2, 132, 199, 0.3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fab-pulse 3s ease-in-out infinite; position: relative; z-index: 2;
+  }
+  .fab-button:hover { transform: scale(1.08); box-shadow: 0 6px 32px rgba(2, 132, 199, 0.4), 0 0 0 8px rgba(2, 132, 199, 0.08); animation: none; }
+  .fab-button svg { width: 24px; height: 24px; fill: none; stroke: #ffffff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes fab-pulse { 0%, 100% { box-shadow: 0 4px 24px rgba(2, 132, 199, 0.3), 0 0 0 0 rgba(2, 132, 199, 0.15); } 50% { box-shadow: 0 4px 24px rgba(2, 132, 199, 0.3), 0 0 0 12px rgba(2, 132, 199, 0); } }
+  @media (max-width: 640px) { .fab-container { bottom: 20px; right: 20px; } .fab-button { width: 48px; height: 48px; } .fab-label { display: none; } }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .header h1 { font-size: 30px; }
+    .section-box { padding: 20px 16px; border-radius: 14px; }
+    .story-card { padding: 18px 16px; }
+    .story-headline { font-size: 20px; }
+    .deep-dive-text { font-size: 16px; }
+    .sources-box ul { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="ambient-bg"></div>
+
+<div class="container">
+  <div class="header">
+    <a href="/" class="back-link">&larr; All Issues</a>
+    <h1>Healthcare AI Weekly</h1>
+    <div class="subtitle">Deep Dive — November 20 - November 27, 2026</div>
+    <div class="summary">Three stories define this week: health system IT executives are openly saying they want to move past AI pilots, 77% of hospitals now run generative AI, and yet CIOs are simultaneously publishing lists of tools they regret buying. That tension is the whole week. Waystar just wired Google Gemini into revenue cycle, Innovaccer dropped xAI's Grok Voice into patient outreach agents, Microsoft is pushing Dragon Copilot into nursing units beyond med-surg, and Cook County Health is committing to a $563M Epic deployment. The bubble risk story from STAT is the sharpest piece of the week. And on the consulting front, EY Han Young acquired 2e Consulting to build AI advisory muscle, KPMG won Microsoft's Low Code Agentic Apps Partner of the Year, and Deloitte got suspended from Western Australian government contracts over AI report errors. That last one is the cautionary tale your clients need to hear.</div>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc glass">
+    <div class="toc-title">In This Issue</div>
+    <a href="#top-stories">What Matters This Week</a>
+    <a href="#vbc-watch">Value-Based Care Watch</a>
+    <a href="#ma-partnerships">M&A & Partnerships</a>
+    <a href="#consulting-intelligence">Consulting Intelligence</a>
+    <a href="#did-you-know">Did You Know?</a>
+    <a href="#trend-watch">Trend Watch</a>
+    <a href="#all-sources">All Sources</a>
+  </div>
+
+  <!-- What Matters This Week -->
+  
+  <div class="section-box glass" id="top-stories">
+    <div class="section-header">What Matters This Week</div>
+    
+    <div class="story-card glass-card">
+      <span class="badge badge-impact">This Week's Impact</span>
+      <div class="story-headline"><a href="https://news.google.com/rss/articles/CBMi0wFBVV95cUxOR3g4ZXpBckk2WmZZaWZSYVRnODJCM3BuN0JmVERQQ3ZnS0ZKWVlLd0FWNHp5d3ZFVWFtaE1MaUJsU1JKdFdYOFZ6cWxJNWMwY3FuczdQaHdhZ190M0dZdE42ZE5WS19rbmFOMktoRHJILTlwV0dLWGI1R2RMMVEtSEdSZmhvRnJHZVZFejFHckVvcDVSdkR4aDB1MkNtNzJTSVBzT2dfU1hmRUQ5SFY4MXBDUHdvUUFEb29XS3VaOXVoNHhMdmFpTU1iOThhREtWcVYw?oc=5">77% of Hospitals Run GenAI. CIOs Name 8 Tools They Regret.</a></div>
+      <div class="so-what">Generative AI has crossed the 'most hospitals have it' threshold, which means your clients are no longer asking whether to adopt but whether their adoption is working. The regret list is your opening diagnostic question.</div>
+      <div class="deep-dive-text">Becker's reports that generative AI now outpaces predictive AI in hospital adoption, with 77% of hospitals using it in some form. That sounds like a milestone. It's not. Here's the thing: in the same week, Becker's also published a list of eight healthcare AI tools that CIOs regret buying. Those two data points don't coexist accidentally. They define the moment. The industry has entered what you might call 'deployed but not embedded' territory. Tools are running. Workflows are mostly unchanged. The bottleneck has shifted from 'can we get the technology approved' to 'can we actually change how care is delivered around it.' The 'moving beyond AI pilots' piece featuring 19 health system IT executives is the most honest thing published this week. These are CIOs saying out loud that they are stuck, that they know they are stuck, and that they are actively looking for frameworks to get unstuck. That is a consulting brief if you've ever heard one. The generative-outpacing-predictive finding is also worth interrogating. Ambient scribes and chatbots are generative tools. They're highly visible and fast to deploy. Predictive tools, the ones that actually do risk stratification, flag deteriorating patients, or surface care gaps, are harder to validate and slower to show ROI. The adoption curve reflects ease of deployment, not clinical value. Watch this gap. Clients who have ambient scribes but no predictive risk engine are running the most expensive word processor in history. That's your diagnostic conversation.</div>
+      
+      <div class="risk-angle"><strong>Risk angle:</strong> 77% adoption with simultaneous CIO regret lists is the definition of pilot theater at scale. Deployment numbers are vanity. Workflow change and outcome data are the actual measure, and almost no one has that yet.</div>
+      
+      <div class="source-link">Source: <a href="https://news.google.com/rss/articles/CBMi0wFBVV95cUxOR3g4ZXpBckk2WmZZaWZSYVRnODJCM3BuN0JmVERQQ3ZnS0ZKWVlLd0FWNHp5d3ZFVWFtaE1MaUJsU1JKdFdYOFZ6cWxJNWMwY3FuczdQaHdhZ190M0dZdE42ZE5WS19rbmFOMktoRHJILTlwV0dLWGI1R2RMMVEtSEdSZmhvRnJHZVZFejFHckVvcDVSdkR4aDB1MkNtNzJTSVBzT2dfU1hmRUQ5SFY4MXBDUHdvUUFEb29XS3VaOXVoNHhMdmFpTU1iOThhREtWcVYw?oc=5">Becker's Hospital Review</a></div>
+    </div>
+    
+    <div class="story-card glass-card">
+      <span class="badge badge-impact">This Week's Impact</span>
+      <div class="story-headline"><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxNVDl2THRGejl5ZlktLS1UdTZfTW5Pc2s3ZHV5dkVPeTh5akttU1AtVUNWV0hZSGd4V2JEMEhlRFF6ZUt6WUFtXzdLQ2JfNTFZejh3aGcwTllaakJmanlnbXJhbkhuSUo1TExEczVlUVdoZl9nOFhSVjNsaUhJaHloVUJsOENSVVd1QkpKZlpn?oc=5">If the AI Bubble Bursts, Health Care Gets Hurt First</a></div>
+      <div class="so-what">Health care has embedded AI vendor relationships deep enough that a correction in AI valuations would not just slow innovation, it would break active clinical programs mid-deployment. Your clients need a contingency posture, not just a vendor roadmap.</div>
+      <div class="deep-dive-text">STAT's bubble piece is the most important article in this batch. The argument is straightforward and correct: health care has become structurally dependent on AI infrastructure funded by venture capital at valuations that assume a revenue trajectory nobody has actually hit yet. McKinsey's own data this week shows AI is failing to deliver significant earnings gains for most industries despite productivity boosts. Anthropic's shares plunged as the AI trade wobbled. These are not coincidences. They are early indicators. The healthcare-specific risk is worse than in other industries because health systems don't swap out clinical AI tools quickly. The procurement cycle is long, the integration work is expensive, the clinician training is real, and the EHR dependencies are deep. If a vendor closes or pivots, the health system doesn't just lose a software subscription. It loses active workflows that clinicians have adapted to, data pipelines that feed downstream analytics, and potentially years of training data that may not be portable. The second-order problem: AI makes clinical workflow redesign cheap, which means fake workflow redesign also gets cheap. Health systems are running more 'AI pilots' than ever, but most of them are thin integrations on top of existing EHR flows, not actual workflow transformation. If the bubble bursts and vendors consolidate, the systems that did real integration work will have something to show for it. The ones doing pilot theater will have nothing but a slideshow and a broken vendor relationship. Your clients need a vendor dependency audit now, not after a correction.</div>
+      
+      <div class="risk-angle"><strong>Risk angle:</strong> Health systems have made multi-year infrastructure bets on AI vendors that have never turned a profit. If Anthropic's stock is already wobbling and investor sentiment shifts, the vendors your clients depend on for ambient scribing, clinical decision support, and revenue cycle AI are not all going to survive a correction. The ones that do may pivot away from healthcare.</div>
+      
+      <div class="source-link">Source: <a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxNVDl2THRGejl5ZlktLS1UdTZfTW5Pc2s3ZHV5dkVPeTh5akttU1AtVUNWV0hZSGd4V2JEMEhlRFF6ZUt6WUFtXzdLQ2JfNTFZejh3aGcwTllaakJmanlnbXJhbkhuSUo1TExEczVlUVdoZl9nOFhSVjNsaUhJaHloVUJsOENSVVd1QkpKZlpn?oc=5">STAT News</a></div>
+    </div>
+    
+    <div class="story-card glass-card">
+      <span class="badge badge-impact">This Week's Impact</span>
+      <div class="story-headline"><a href="https://news.google.com/rss/articles/CBMiyAFBVV95cUxNQUwxX1dCcnlqQUprVklDckQtZFRVS3FWbVAzcWhCaUtUdkF0ZmJUY3FqYV9TZ3NYNFB5Y3I4dVdxOWl5UnE5WE92OWJoZThzMEg0NmVERHN6cnlvcnVpYzlTRkpubUYwZS0tb1FCSWd0YWhGTmc1N21EVExxY0dsOEx0UjdlM2xCUFRWT2lpQ2VQTV9nRjZxZkJWZGNQaXRFSVNDWnpwT1Z4cE5CbEZ3UldpOEdJckl2cmlRZ1BaeU4xUmVKdG1ESw?oc=5">Ochsner's ChatGPT Wake-Up Call Accelerates Epic AI Rollout</a></div>
+      <div class="so-what">Ochsner found out clinicians were already using consumer ChatGPT for clinical tasks and responded by accelerating their Epic AI deployment. This is the shadow IT problem made visible, and it's happening at health systems across the country whether they know it or not.</div>
+      <div class="deep-dive-text">Ochsner Health found that its clinicians were already using ChatGPT independently for clinical workflows before any sanctioned deployment was in place. Rather than shut it down, they used it as a forcing function to accelerate their Epic AI rollout. That is the right operational instinct. But the story has two sides. The right side: consumer AI adoption by clinicians is evidence of real demand. When a physician is working around your governance process to find a tool that makes their day better, that is signal. Ignore it and you don't stop the behavior, you just drive it underground. The shadow IT problem in healthcare has always been real, but it was mostly about personal devices and unapproved apps. Generative AI makes it qualitatively different because clinicians are now potentially entering patient data into systems with unknown retention policies, training data agreements, and regulatory status. The wrong lesson from Ochsner is to treat this as a deployment speed problem. The right lesson is that governance needs to precede deployment, not follow it. The clinical AI governance framework isn't just a compliance exercise. It tells you which tools are sanctioned, what data can flow into them, what the clinician training requirements are, and what the incident response looks like when a model hallucinates. Epic AI inside the EHR has the advantage of operating within an already-governed data environment. That is genuinely valuable. But it also means clinicians are using it without necessarily understanding its limitations, because it looks like just another Epic feature. The Health Affairs piece this week calling for clinics to retain AI scribe recordings until patients review notes is a preview of where the liability conversation goes next.</div>
+      
+      <div class="risk-angle"><strong>Risk angle:</strong> The story sounds like a win for Epic and Ochsner. It's also a risk signal. Clinicians using consumer LLMs for clinical tasks is a HIPAA exposure, a liability risk, and a patient safety issue. The solution isn't just deploying Epic AI faster. It's building a governance framework before the next clinician types a patient note into ChatGPT.</div>
+      
+      <div class="source-link">Source: <a href="https://news.google.com/rss/articles/CBMiyAFBVV95cUxNQUwxX1dCcnlqQUprVklDckQtZFRVS3FWbVAzcWhCaUtUdkF0ZmJUY3FqYV9TZ3NYNFB5Y3I4dVdxOWl5UnE5WE92OWJoZThzMEg0NmVERHN6cnlvcnVpYzlTRkpubUYwZS0tb1FCSWd0YWhGTmc1N21EVExxY0dsOEx0UjdlM2xCUFRWT2lpQ2VQTV9nRjZxZkJWZGNQaXRFSVNDWnpwT1Z4cE5CbEZ3UldpOEdJckl2cmlRZ1BaeU4xUmVKdG1ESw?oc=5">Becker's Hospital Review</a></div>
+    </div>
+    
+    <div class="story-card glass-card">
+      <span class="badge badge-emerging">Emerging</span>
+      <div class="story-headline"><a href="https://news.google.com/rss/articles/CBMiqAFBVV95cUxPMFBJSFdPc1lXTFBYLVhWNi1FOV9QZGZQMXlIS1F2TVY4OXNTYnJmeHJJZG9MUFB1RWpxdjFFS3o4c1o0NXA4WGJrRlFlakhYLTVIaEk2Mk1PTndMdVYtZk9tdmp3VWlEcmxaQkRVazZObW5nUzBPV2VHUXVuQjRhdU9lU1hZM2l0NmJlV0VSWGJoQW5OYkhYOTRTYU1QUW16bU1iQmtiYUM?oc=5">Cook County Commits to $563M Epic Deal. LA County Follows.</a></div>
+      <div class="so-what">Two major public health systems deploying Epic in the same week signals that the Oracle Cerner displacement story is not slowing down, and that every Epic implementation now comes bundled with an AI strategy conversation whether the client is ready for it or not.</div>
+      <div class="deep-dive-text">Cook County Health is deploying Epic across its hospitals, community clinics, and correctional health facilities. Los Angeles County is seeking a $563M Epic overhaul to replace Oracle Cerner. Both in the same week. The Oracle Cerner displacement wave is real and accelerating. But the more interesting story is what these deployments mean for AI strategy. Epic is not just an EHR vendor anymore. It is the primary AI infrastructure decision for most health systems. When you buy Epic, you are buying Nuance DAX for ambient scribing, you are buying access to the Cosmos research data network, you are buying whatever Anthropic Claude integration Epic ships next, and you are buying the entire Epic AI app market. The Health API Guy piece this week speculates about an Epic-Athenahealth alliance, which would extend this dynamic further into the ambulatory market. The practical implication for consultants: any client in an Epic evaluation or renewal right now needs to understand that the EHR selection committee is also making AI infrastructure decisions for the next decade. The questions they should be asking include: what AI modules are included versus add-on cost, what are the data retention and portability rights for AI-generated content, what is the liability framework when an Epic AI tool produces a clinical error, and what is the governance model for new AI features that Epic ships post-implementation. Most procurement teams are not asking these questions. That is a gap.</div>
+      
+      <div class="risk-angle"><strong>Risk angle:</strong> These large-scale Epic deployments are three-to-five year programs. The AI features clients are buying into today, ambient scribing, Cosmos data network, DAX integration, will look very different by go-live. Health systems are making AI bets inside EHR contracts before they understand what they're getting.</div>
+      
+      <div class="source-link">Source: <a href="https://news.google.com/rss/articles/CBMiqAFBVV95cUxPMFBJSFdPc1lXTFBYLVhWNi1FOV9QZGZQMXlIS1F2TVY4OXNTYnJmeHJJZG9MUFB1RWpxdjFFS3o4c1o0NXA4WGJrRlFlakhYLTVIaEk2Mk1PTndMdVYtZk9tdmp3VWlEcmxaQkRVazZObW5nUzBPV2VHUXVuQjRhdU9lU1hZM2l0NmJlV0VSWGJoQW5OYkhYOTRTYU1QUW16bU1iQmtiYUM?oc=5">HIT Consultant</a></div>
+    </div>
+    
+    <div class="story-card glass-card">
+      <span class="badge badge-emerging">Emerging</span>
+      <div class="story-headline"><a href="https://news.google.com/rss/articles/CBMi4AFBVV95cUxPTGNBSjdlRnNySW1JNDdqaHhxdE9BYTllaEVWMUJsTVNOMWRsaU0yS1pJWThZQWFYMkVFQmV6M3QydHNIVXVsNDU3Z1h3T1pkaU5FdjNhTk0tUFNaTjgwWlEwQ2JHeUgyVW0xRy1lbDhlNEoybUNHRWQ1WHU3a1FOZzdmbFZlaWw1R1RsOTYzYkpSVHd5MUtzZnpaMVhYWGdSUWYybl9fQjkwclNydXFXbzdieGh5LUg4U3M5QVBWMUNPSWF1N1ZzNXR1U2o4dVBTMWhlMDQzY1NFTUVwYmtHcw?oc=5">Microsoft Pushes Dragon Copilot Into Nursing. The Real Test Starts Now.</a></div>
+      <div class="so-what">Microsoft is testing Dragon Copilot in specialty units beyond med-surg, which is the first real indicator of whether ambient AI documentation can survive outside the relatively controlled physician note workflow and into the more complex, faster-paced nursing environment.</div>
+      <div class="deep-dive-text">Microsoft is pushing Dragon Copilot testing beyond med-surg into other hospital units. This is a significant expansion signal. Ambient scribing for physicians has been the dominant commercial use case for clinical AI documentation over the past two years. The pitch was simple: doctor talks, AI writes, physician reviews, documentation burden drops. The results have been real enough that health systems have made broad commitments. But nursing is a different problem. Nursing documentation is not primarily narrative. It is structured, frequent, protocol-driven, and directly linked to care execution. A nurse documenting vital signs, medication administration, wound assessments, and patient education in the same 20-minute window is not doing the same cognitive task as a physician dictating a clinic note. The failure modes are different too. A physician ambient scribe error produces a note with wrong context. A nursing documentation error can mean a missed medication, a skipped safety check, or a failure to flag a deteriorating condition. The accuracy bar is higher and the error consequence is more immediate. Microsoft's willingness to test this is the right instinct. The question is whether Dragon Copilot's underlying model, trained heavily on physician note patterns, will generalize well to nursing workflows or whether it needs significant retraining. The 4-5 minutes per case saved by the pediatric radiology homegrown app reported this week by Becker's is a useful benchmark: real time savings are achievable with well-scoped clinical AI. The question is always whether the tool was built for the specific workflow or bolted onto it.</div>
+      
+      <div class="risk-angle"><strong>Risk angle:</strong> Nursing workflows are fundamentally different from physician workflows. Notes are shorter, more frequent, more interrupt-driven, and tied directly to care execution rather than retrospective documentation. Ambient tools built for physician notes may fail in this context in ways that aren't visible until a documentation error causes a patient safety event.</div>
+      
+      <div class="source-link">Source: <a href="https://news.google.com/rss/articles/CBMi4AFBVV95cUxPTGNBSjdlRnNySW1JNDdqaHhxdE9BYTllaEVWMUJsTVNOMWRsaU0yS1pJWThZQWFYMkVFQmV6M3QydHNIVXVsNDU3Z1h3T1pkaU5FdjNhTk0tUFNaTjgwWlEwQ2JHeUgyVW0xRy1lbDhlNEoybUNHRWQ1WHU3a1FOZzdmbFZlaWw1R1RsOTYzYkpSVHd5MUtzZnpaMVhYWGdSUWYybl9fQjkwclNydXFXbzdieGh5LUg4U3M5QVBWMUNPSWF1N1ZzNXR1U2o4dVBTMWhlMDQzY1NFTUVwYmtHcw?oc=5">Becker's Hospital Review</a></div>
+    </div>
+    
+  </div>
+  
+
+  <!-- Value-Based Care Watch -->
+  
+  <div class="section-box glass" id="vbc-watch">
+    <div class="section-header">Value-Based Care Watch</div>
+    
+    <div class="story-card glass-card">
+      <div class="story-headline"><a href="https://news.google.com/rss/articles/CBMitAFBVV95cUxNRmxLZjN1SkswQl9FS2drT0ZIQ21KZmxMbUhGd2RJRDE5ZWQtNUhPS1Y5b2RmN3UwMVFXX1JlQVBoeGFTVGE3YVlSSno2eE9PVm9Fa2dlS24ySjAyYmtYZmJjdEFvVndnMjUzNHdPaDhZaUx2UVB5QXppM1lrUFRxSHJkNWpaQU5fenhTdWk1dFNaVG1VNUo3dWY2LWc3Z0RjN0RfNEZhRFNoZnhxRl9wbGNsVGM?oc=5">Waystar Plugs Google Gemini Into Revenue Cycle. The Stakes Are Real.</a></div>
+      <div class="so-what">Waystar running Gemini for Healthcare across its revenue cycle platform means AI-generated prior auth appeals, claims edits, and denial management will operate at a scale that changes the dynamics of the payer-provider negotiation. Health systems using Waystar get a real capability upgrade. Payers get buried in higher-quality automated disputes.</div>
+      <div class="deep-dive-text">Waystar is integrating Google Cloud's Gemini for Healthcare into its revenue cycle platform. This is a genuinely significant move. Waystar processes a large share of US healthcare claims. Putting Gemini's multimodal reasoning into claims review, prior authorization workflows, and denial management means the volume of AI-augmented revenue cycle activity is about to jump sharply. The Becker's piece on the value-based care payer paradox published this same week is the right context for understanding why this matters. The payer paradox is this: under fee-for-service, every dollar of denied claims that a provider successfully appeals is a win for the provider and a loss for the payer. AI-augmented appeals automation shifts that balance. Under value-based care, particularly capitated models, the revenue cycle dynamic changes because the provider is assuming more actuarial risk and the payer-provider boundary blurs. What Waystar plus Gemini does in a fee-for-service context is powerful but relatively straightforward: more appeals, faster, with better supporting documentation. What it does in a VBC context is more complex and depends entirely on how risk is shared in the contract. Health systems deep in VBC arrangements need to evaluate this partnership through a different lens than their fee-for-service colleagues. The automation benefit may actually be smaller because the volume of contested claims is lower in well-functioning VBC arrangements. The more interesting VBC play for AI is upstream: risk stratification, care gap identification, and predictive outreach, not downstream claims processing. That is still the underinvested area.</div>
+      
+      <div class="risk-angle"><strong>Risk angle:</strong> AI makes prior auth appeals cheap, which means fake prior auth appeals also get cheap. Payers will respond to a flood of AI-generated appeals by either auto-denying more aggressively or investing in their own AI denial engines. The arms race escalates. Health systems that assume this partnership solves their revenue cycle problem are building on a moving floor.</div>
+      
+      <div class="source-link">Source: <a href="https://news.google.com/rss/articles/CBMitAFBVV95cUxNRmxLZjN1SkswQl9FS2drT0ZIQ21KZmxMbUhGd2RJRDE5ZWQtNUhPS1Y5b2RmN3UwMVFXX1JlQVBoeGFTVGE3YVlSSno2eE9PVm9Fa2dlS24ySjAyYmtYZmJjdEFvVndnMjUzNHdPaDhZaUx2UVB5QXppM1lrUFRxSHJkNWpaQU5fenhTdWk1dFNaVG1VNUo3dWY2LWc3Z0RjN0RfNEZhRFNoZnhxRl9wbGNsVGM?oc=5">HIT Consultant</a></div>
+    </div>
+    
+    <div class="story-card glass-card">
+      <div class="story-headline"><a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxPOUItajNXSTdFb05yVkJaWjBzc1pFbURJNlYxZUQ3WkNNX2hmdWQtampVQTJEemtVN3duRV9IdmR1S2lmckJ4dm1rZjJJakd0a0R2V0JUT1hPOXVzMkxYR3BpZzFQMDdldzNYZ1Q3eDN5SlYwWkViRGNlVGpUekMyUjQ1UmFITXNkMUU2NVpuNEc4d1ZHc1FMZURB?oc=5">DeepHealth Gets FDA Clearance for AI Cancer Risk Prediction</a></div>
+      <div class="so-what">FDA-cleared AI cancer risk prediction that works at the point of imaging creates a direct value-based care use case: identify high-risk patients earlier, intervene before a cancer becomes Stage III, and improve both outcomes and total cost of care under risk-bearing contracts.</div>
+      <div class="deep-dive-text">DeepHealth received FDA clearance for an AI tool that predicts cancer risk from imaging. This sits in a growing cluster of FDA-cleared diagnostic AI products that are genuinely clinically meaningful, not just workflow efficiency tools. The VBC relevance is direct: earlier cancer detection reduces downstream treatment costs, reduces mortality, and in a capitated or ACO model, shifts costs to the insurer or shared savings pool rather than the provider. Radiology leads healthcare AI adoption according to MobiHealthNews this week, which tracks. The imaging workflow is relatively structured, the data is rich, and the AI signal is extractable. The harder problem is what happens after the AI flags a risk. Does the patient get routed to follow-up care? Does the PCP get notified? Is there a care management workflow that closes the loop? A cancer risk flag that sits in a radiology report and never surfaces to the treating physician is worthless regardless of how accurate the model is. The Remidio retinal imaging AI for cardiovascular and kidney risk, also reported this week, is a similar story: strong diagnostic signal, unclear pathway from flag to intervention. Health systems evaluating these tools for VBC programs should require a demonstrated care coordination pathway, not just model accuracy data, before committing to deployment.</div>
+      
+      <div class="risk-angle"><strong>Risk angle:</strong> FDA clearance does not equal workflow integration or payer coverage. The gap between cleared and deployed is where most of these tools stall. Health systems need a reimbursement and integration pathway before this creates clinical or financial value.</div>
+      
+      <div class="source-link">Source: <a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxPOUItajNXSTdFb05yVkJaWjBzc1pFbURJNlYxZUQ3WkNNX2hmdWQtampVQTJEemtVN3duRV9IdmR1S2lmckJ4dm1rZjJJakd0a0R2V0JUT1hPOXVzMkxYR3BpZzFQMDdldzNYZ1Q3eDN5SlYwWkViRGNlVGpUekMyUjQ1UmFITXNkMUU2NVpuNEc4d1ZHc1FMZURB?oc=5">MobiHealthNews</a></div>
+    </div>
+    
+  </div>
+  
+
+  <!-- M&A & Partnerships -->
+  
+  <div class="section-box glass" id="ma-partnerships">
+    <div class="section-header">M&A & Partnerships</div>
+    
+    <div class="story-card glass-card">
+      <div class="story-headline"><a href="https://news.google.com/rss/articles/CBMiswFBVV95cUxNamE5SFRBMVZjT1dsNDhZZ3JRcHlDSTczZk5JZjI0akZqcFg1RjVOOVF6elQzcHd2Z00zTUp6Rm40cHBGQjViY1pIRkdBTlFXUjEzYTFkbEZBRjM2R1V3R3AwbnRjaFhORXRnb1VTSmpHYjY3dE42M3ZWZFlfTFY4bWtkbGM0TGZwbjF2clQtNENKWEM1VUMybEVyMWVWOGNyTUtBR0hWZlduLUdhR2g0UHQ0RQ?oc=5">Innovaccer Wires Grok Voice Into Patient Outreach Agents</a></div>
+      <div class="so-what">Innovaccer is now running xAI's Grok Voice inside its patient outreach agents, which means a commercial healthcare AI platform is building autonomous voice agents on a foundation model that has never been specifically validated in clinical contexts. The speed-to-market is impressive. The governance trail is thin.</div>
+      <div class="deep-dive-text">Innovaccer integrated xAI's Grok Voice into its Gravity Voice AI agents, which are autonomous AI systems that handle patient outreach, appointment reminders, care gap notifications, and similar population health touchpoints. The move is fast. That is the problem. Grok is a general-purpose large language model with voice capabilities. It has not been purpose-trained or specifically validated for healthcare voice interactions. The clinical stakes in this use case are real: an autonomous voice agent calling a patient about an overdue mammogram, a medication refill, or an annual wellness visit is not a low-stakes interaction. If the agent misidentifies the patient, provides incorrect information about a care protocol, or fails to route an urgent symptom report to a clinician, the downstream consequences can be serious. The 'autonomous patient' framing in the HIT Consultant headline is telling. That phrase should trigger a governance conversation at any health system: what does it mean for an AI agent to interact 'autonomously' with a patient, who is liable when that interaction causes harm, and what oversight exists? The broader trend here is real and important: voice AI for patient outreach is coming whether health systems are ready or not. The question is whether the platforms deploying these tools are building the governance frameworks that match the clinical stakes. Right now the answer is mixed at best.</div>
+      <div class="source-link">Source: <a href="https://news.google.com/rss/articles/CBMiswFBVV95cUxNamE5SFRBMVZjT1dsNDhZZ3JRcHlDSTczZk5JZjI0akZqcFg1RjVOOVF6elQzcHd2Z00zTUp6Rm40cHBGQjViY1pIRkdBTlFXUjEzYTFkbEZBRjM2R1V3R3AwbnRjaFhORXRnb1VTSmpHYjY3dE42M3ZWZFlfTFY4bWtkbGM0TGZwbjF2clQtNENKWEM1VUMybEVyMWVWOGNyTUtBR0hWZlduLUdhR2g0UHQ0RQ?oc=5">Fierce Healthcare</a></div>
+    </div>
+    
+    <div class="story-card glass-card">
+      <div class="story-headline"><a href="https://news.google.com/rss/articles/CBMiqAFBVV95cUxQaUpPZnBTbmd1TVhvWWhTLVBEQWRlSzFNVWpqUXdPTTVVSDVVc05MY1lDNUw4Yk1mNWlIclRVYXdYZmY2elZtRDZCREoyQWtNS3lHTjRHcl8xNWRHSXI3bkRBRlhCbWhrQXZBUE84UnBOYXVtWjJZaGRpZV9kV1ZYWUlKR0QwUWZUM1dHQkNxT0RMS3dIZTh1US1hZWVxQTByUTZ3LXA1NnE?oc=5">Danaher and Microsoft Build an Agentic AI Lab Platform</a></div>
+      <div class="so-what">Danaher controls a massive portfolio of diagnostic and life sciences equipment. Wiring that into a Microsoft agentic AI platform means autonomous AI agents could eventually orchestrate lab workflows, flag anomalies, route results, and trigger downstream clinical actions at a scale no single hospital system can build internally.</div>
+      <div class="deep-dive-text">Danaher and Microsoft announced a partnership to build an agentic AI platform for Danaher's life sciences and diagnostics business. Danaher's portfolio includes Beckman Coulter, Leica Biosystems, and Radiometer, among others, meaning this partnership touches clinical chemistry, hematology, molecular diagnostics, and pathology workflows across a large share of US hospital laboratories. The significance is that Microsoft is making a direct move into clinical equipment AI, not just clinical software AI. This is a different play than Dragon Copilot or Teams integrations. This is about autonomous AI agents operating inside the actual diagnostic workflow, potentially initiating instrument calibration, flagging QC failures, routing result notifications, or escalating critical values without human initiation. The AWS-GOSH-Hyland agentic AI hospital initiative reported this week in Healthcare Digital is a parallel signal: multiple major technology vendors are simultaneously building agentic AI frameworks specifically for clinical environments. The convergence is fast. Health systems are not ready for it. The governance frameworks that exist for clinical decision support, which is AI that informs human decisions, do not automatically apply to agentic AI, which is AI that takes actions. That distinction matters enormously from a liability, regulatory, and patient safety standpoint.</div>
+      <div class="source-link">Source: <a href="https://news.google.com/rss/articles/CBMiqAFBVV95cUxQaUpPZnBTbmd1TVhvWWhTLVBEQWRlSzFNVWpqUXdPTTVVSDVVc05MY1lDNUw4Yk1mNWlIclRVYXdYZmY2elZtRDZCREoyQWtNS3lHTjRHcl8xNWRHSXI3bkRBRlhCbWhrQXZBUE84UnBOYXVtWjJZaGRpZV9kV1ZYWUlKR0QwUWZUM1dHQkNxT0RMS3dIZTh1US1hZWVxQTByUTZ3LXA1NnE?oc=5">MedTech Dive</a></div>
+    </div>
+    
+  </div>
+  
+
+  <!-- Consulting Intelligence -->
+  
+  <div class="section-box glass" id="consulting-intelligence">
+    <div class="section-header">Consulting Intelligence</div>
+    
+    <div class="story-card glass-card">
+      <div class="story-headline"><a href="https://news.google.com/rss/articles/CBMimAFBVV95cUxQc1h1NTBoWlBTUXQ2MngwZEM0Ql9YeWZ6ZUJYWWM0RkVDQjliOW5wTWRTSjNOR2w2M2NLU0h6c0V1Z1VvQzlEamEtcVAzUDMxUXR0dGNET2xMRHNEN0huNU5DazlDM0d1LUVLSF84NEdXdVhIdzlqNDVaYnhyOTlXbDFCRHpScEI3S0s3eTBIeHR6QTZpWHV3YQ?oc=5">EY Buys AI Advisory Firm. Deloitte Gets Suspended for AI Errors.</a></div>
+      <div class="so-what">EY is buying AI advisory capacity through acquisition while Deloitte is getting suspended from government contracts for shipping AI reports with errors. Those two events in the same week tell you everything about where the consulting industry stands on AI quality control.</div>
+      <div class="deep-dive-text">Two consulting news items this week that need to be read together. First: EY Han Young acquired 2e Consulting specifically to build AI advisory muscle. This is EY explicitly acknowledging that AI consulting is a capability you can acquire, not just grow organically, and moving accordingly. The Big 4 M&A race for AI advisory capacity is real. Second, and more important for your risk posture: Deloitte was suspended from Western Australian government contracts over errors in AI-generated reports. The specific details matter less than the category of event. A major global firm used AI to produce government deliverables, the deliverables contained errors that the firm did not catch before submission, and the consequence was a formal suspension from contracts. This is the first major public example of a Big 4 firm facing institutional consequences for AI report quality failure. It will not be the last. The Verra fundraise also reported this week is relevant context: a startup founded by ex-OpenAI and Palantir employees just raised $5M specifically to build an AI memory layer for consulting firms, arguing that institutional knowledge and past work context are the differentiator when AI makes the base work commodity. That is a correct diagnosis. The firms that figure out how to use AI to accelerate research while maintaining human verification of conclusions are going to pull away from the ones treating AI as a fully autonomous drafting engine. Deloitte's suspension is evidence of what happens when you get that balance wrong. The McKinsey QuantumBlack Labs open-source AI release this week is a third signal: McKinsey is now competing partly through developer credibility and open-source contribution, not just client relationships. The consulting competitive landscape is fragmenting fast.</div>
+      <div class="source-link">Source: <a href="https://news.google.com/rss/articles/CBMimAFBVV95cUxQc1h1NTBoWlBTUXQ2MngwZEM0Ql9YeWZ6ZUJYWWM0RkVDQjliOW5wTWRTSjNOR2w2M2NLU0h6c0V1Z1VvQzlEamEtcVAzUDMxUXR0dGNET2xMRHNEN0huNU5DazlDM0d1LUVLSF84NEdXdVhIdzlqNDVaYnhyOTlXbDFCRHpScEI3S0s3eTBIeHR6QTZpWHV3YQ?oc=5">Dealroom</a></div>
+    </div>
+    
+    <div class="story-card glass-card">
+      <div class="story-headline"><a href="https://news.google.com/rss/articles/CBMiwAFBVV95cUxQQktaQWl3b0JqNGxKbmJNMmY2aVRBVkNTWjktdDZmS0x4bXhnN3dvRm5qRldERXA0cEJHVUxpNDVRT3I5ZU8tODI1ZUs4UTJ0b2lnbHlIUkw3QV9OVDBGOTVXRUdZMkc3SlBSTjRBOFlqWlZ0YjduRS1YaEpxbjBHbC1KZXNWX2NmYW82VlNRcnBCVG9JZmRkUGtQZXhnc25lM1lvMmlOeUV3X0dGLVlqT1BpcU9ZRjNwMWZiaElQRms?oc=5">KPMG Wins Microsoft's Agentic AI Partner Award. Then Launches Three Cybersecurity Products.</a></div>
+      <div class="so-what">KPMG winning Microsoft's agentic AI partnership award and launching three new AI cybersecurity offerings in the same week signals an aggressive push to own the intersection of AI deployment and AI security. For health system clients, this is the advisory firm most visibly positioned to sell both the AI implementation and the AI risk management work.</div>
+      <div class="deep-dive-text">KPMG won Microsoft's 2026 Low Code Agentic Apps Partner of the Year Award, then in the same week launched three new AI cybersecurity offerings. The pairing is deliberate. Microsoft's Copilot and agentic AI platform is KPMG's implementation vehicle. The cybersecurity products are KPMG's risk management upsell on top of that implementation. This is a coherent go-to-market strategy for the enterprise AI moment: help you deploy it, then help you secure it. KPMG also announced it will be at the 2027 J.P. Morgan Healthcare Conference, which is the signal that the firm is specifically positioning its healthcare AI and cybersecurity work for a health system buyer audience. The China-linked hackers exploiting medical imaging AI vulnerabilities reported by Becker's this week is the client-ready threat narrative that makes KPMG's cybersecurity pitch land. The sequence is: AI expands the attack surface in clinical environments, agentic AI makes that surface larger and harder to monitor, and you need a firm that understands both the AI deployment and the security implications. That is a compelling argument. Health system clients should be aware that the same logic applies: when you bring in a firm to help you deploy AI, ask them directly about the security implications of what they're recommending. Those two conversations should not be artificially separated.</div>
+      <div class="source-link">Source: <a href="https://news.google.com/rss/articles/CBMiwAFBVV95cUxQQktaQWl3b0JqNGxKbmJNMmY2aVRBVkNTWjktdDZmS0x4bXhnN3dvRm5qRldERXA0cEJHVUxpNDVRT3I5ZU8tODI1ZUs4UTJ0b2lnbHlIUkw3QV9OVDBGOTVXRUdZMkc3SlBSTjRBOFlqWlZ0YjduRS1YaEpxbjBHbC1KZXNWX2NmYW82VlNRcnBCVG9JZmRkUGtQZXhnc25lM1lvMmlOeUV3X0dGLVlqT1BpcU9ZRjNwMWZiaElQRms?oc=5">kpmg.com</a></div>
+    </div>
+    
+  </div>
+  
+
+  <!-- Did You Know? -->
+  
+  <div class="section-box glass" id="did-you-know">
+    <div class="section-header">Did You Know?</div>
+    
+    <div class="dyk-card glass-card">
+      <h3>Anthropic Is Opening a Zurich Office. Healthcare Ties Are Why.</h3>
+      <div class="explainer">Anthropic's Zurich expansion is not just a talent play. Zurich sits at the intersection of some of Europe's strongest AI research institutions and a dense cluster of pharmaceutical and medtech companies. ETH Zurich is one of the top machine learning research programs in the world. The proximity to Roche, Novartis, and the broader Basel-Zurich life sciences corridor is not incidental. Anthropic is explicitly building toward healthcare applications for Claude, and the Zurich office is part of that build. The timing is relevant: Anthropic also launched its zero-retention Enterprise Frontier Safeguards Beta this week, a product designed specifically for enterprise clients that cannot allow their data to be used for model training. That is a healthcare product, even if it's not labeled as one. HIPAA-eligible workloads require exactly that kind of data handling guarantee. The Claude deployment at Epic reported in previous issues and the growing number of health system Claude pilots are the demand side. The Zurich office and the enterprise data safeguards are the supply side. For health system clients considering Claude-based tools, the enterprise safeguards product is the compliance enabler. For consultants advising on AI vendor selection, Anthropic's geographic and product expansion signals that it is making a serious long-term healthcare bet, which affects how you should weight it against OpenAI and Google in a clinical AI recommendation.</div>
+      <div class="source-link">Source: <a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxNWWlWX2dRS1NXdEd4M3hEVlpJZW40bU5VZ3BxZk44VlVrNXFxd3VVMU5FUm10RmZGQmpDRXV3bTNOR3hZay1BdG9UZkU5SW9iRUZVYVZvWDBzcko5dzdzVzNVekdKSjktek1oa0p3Y2hhU29Gd1Itc1BwSFNJYkJGMVdn?oc=5">Quartz</a></div>
+    </div>
+    
+    <div class="dyk-card glass-card">
+      <h3>OpenAI's GPT-6.2 Is Designing Proteins in a Wet Lab</h3>
+      <div class="explainer">OpenAI's GPT-6.2 achieved a 10.9% success rate designing novel protein minibinders that actually worked in wet-lab validation. This is a drug discovery result, not a benchmark. The model proposed protein structures, those structures were synthesized and tested in a physical laboratory, and roughly 1 in 9 of them functioned as designed. For context: computational drug discovery tools have historically struggled to close the gap between in-silico prediction and wet-lab validation. A 10.9% hit rate on a novel design task is meaningful. The parallel news this week: MSD and Isomorphic Labs (Google DeepMind's drug discovery spinout) announced a partnership on oncology AI drug discovery, and AI drug developers broadly are posting higher clinical trial success rates with deals hitting $46 billion in value. The AI drug discovery market is real and moving fast. For health system clients, this is not directly operational yet, but it matters for strategic planning in two ways. First, partnerships with academic medical centers and pharmaceutical companies on AI drug discovery are a potential new revenue and research opportunity. Second, as AI-designed drugs move through trials and into clinical use, the formulary and clinical protocol implications for health systems will follow. The health system that understands this pipeline early is better positioned than the one that waits for the drug to arrive.</div>
+      <div class="source-link">Source: <a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxNVENCMmlDZkRHYjhYQlFTTkpIcjVxQ1VfMFBQOFUyZjlIUlc4THNnQ29CcHlKODFHcndvRUNHeDFYZktyWV91ZjFCLVlvQlIzcTl3T3ZKdk5MUWttVzJaX3hfeWx1WUJxNzdUQnNwZHYyVFpQTkFCQ3BqME5LaGR1NzZnb2E4ZzcxdVE?oc=5">AI Weekly</a></div>
+    </div>
+    
+  </div>
+  
+
+  <!-- Trend Watch -->
+  
+  <div class="trend-box glass" id="trend-watch">
+    <div class="trend-label">Trend Watch</div>
+    <div class="trend-text">Agentic AI is appearing in three separate clinical contexts this week: Danaher lab workflows, AWS-GOSH hospital operations, and Innovaccer patient outreach. The governance frameworks for autonomous AI action in clinical settings are lagging the deployment speed, and that gap is widening fast.</div>
+  </div>
+  
+
+  <!-- All Sources -->
+  <div class="sources-box glass" id="all-sources">
+    <h2>All Sources Considered This Week</h2>
+    <ul>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiswFBVV95cUxNamE5SFRBMVZjT1dsNDhZZ3JRcHlDSTczZk5JZjI0akZqcFg1RjVOOVF6elQzcHd2Z00zTUp6Rm40cHBGQjViY1pIRkdBTlFXUjEzYTFkbEZBRjM2R1V3R3AwbnRjaFhORXRnb1VTSmpHYjY3dE42M3ZWZFlfTFY4bWtkbGM0TGZwbjF2clQtNENKWEM1VUMybEVyMWVWOGNyTUtBR0hWZlduLUdhR2g0UHQ0RQ?oc=5">Innovaccer integrates Grok Voice into Gravity Voice AI agents - Fierce Healthcare</a> <span class="src-name">Fierce Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxOS1V3aVczZGluY2FXcjdzMlFwakc2QkZyVzFhOUNkS0ZleldPdFh3VllrQVAtVmxtQTlEYnZVeXlhVUdnbzltTDdpQkxIMnZkenVxckxneWN3OWNnZVBZVkVab3I3bUhpZHdoUUdjbHBDRi1peTdRNU82SmJrZHI2V3VnV3ppelVnVGY0dE1NYVNNc1RWMDFhbE53?oc=5">Here are some health AI conversation starters for the holidays - STAT</a> <span class="src-name">STAT News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxPeHVKWXJTdXY5OWV6T2ItSFpEcVZOQVN3dnpyc19iX1Q2WkFOLWZIdzNKLWVWRllOaGV4YUZYM1ZSYlp0b3pXM1o3blN0SXV4djdpMTdMSDVTS184U2xXYnRjSmtncEZVZXNwZHZlYy1FX0pKdk9qOXU5RnVQQzYwcjB4dHJPcDJ3cm1GZHJaWEtFMHBLc0dwUlNn?oc=5">Alaskan hospitals use AI to improve stroke care, peptides go mainstream, and RSNA 2026 - STAT</a> <span class="src-name">STAT News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxNVDl2THRGejl5ZlktLS1UdTZfTW5Pc2s3ZHV5dkVPeTh5akttU1AtVUNWV0hZSGd4V2JEMEhlRFF6ZUt6WUFtXzdLQ2JfNTFZejh3aGcwTllaakJmanlnbXJhbkhuSUo1TExEczVlUVdoZl9nOFhSVjNsaUhJaHloVUJsOENSVVd1QkpKZlpn?oc=5">If the AI bubble bursts, it could create a serious problem for health care - STAT</a> <span class="src-name">STAT News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMipAFBVV95cUxOYkVfZVlKWlN6M00wcE1ETkdKVTh2VkcxN2dCQWZueGlkMnM2X2pUdWxMSkdTY09qZmpvd0JncTRfUEhCZld3SUN0NEN6YkR2bVdzVDUtdHdBNjNPQlp3bDhGU0Q1cXlyMGVGeDNyMUFiNGw0WnJja3hiTm5ibzhtZjBFZnUyNjQ2SVpnQklRek83LW8yRXhnZXgzQlA3SmJJTFA0LQ?oc=5">How artificial intelligence is offering new hope for stroke patients in the Last Frontier - STAT</a> <span class="src-name">STAT News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMinAFBVV95cUxPOThFMWFOaHRJcm5Ed00zSDFMbjExNXYzSUVWRVFsdWxjTzh0c1htOFhCM3BQMWpITjVEc0FQQUNVSnVyYWdMcmctcVlLRVBqWkx2c1QzOVNnTEcxUFBzQVE2MFU5ZEl4bFFoWW9zV2lfWHN1NW9qYnQ4OVMyaGk5dDZwWDNQVkVZUkFnak54Q0sySGdkV2ZSOVEybnk?oc=5">AI can analyze X-rays and CT scans to draft radiology reports. Will it make care better, safer? - STAT</a> <span class="src-name">STAT News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiuAFBVV95cUxQNzh6Q2JGYXdBMW42RXNodEMxTWNJYmFQU0ZSWC1IUFJNeVBSWUU4Z09ibGZuQUZHN0F5OUVCakZLYlNoaFpuRVhBQnV4eVEtYU95SXpOTXFEN2UyTE1oQTVyM3ZNUmpLcHlwOEhRQnhuTlBzRlNUSzdZX2JaRklOOW53WDJLM3AtenVWM1RuYTdtdUNyOURWWEViU1lnaUVWdzNvY3NmTmlXQWQ2V0JTSThNQzhndHk4?oc=5">Pharmalittle: We’re reading about Capricor’s Duchenne drug, Lilly’s 15th acquisition of 2026, and more - STAT</a> <span class="src-name">STAT News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMizgFBVV95cUxPc3FWNWh6VnVqbmVRWHpxejFaOG45eEhEVnBicGZhRlh0SlBiS3lXcWdrWkxiS2MyWFhVMEpLRUd4dXRVa21MVVNCUlplcnBrSGFacHlpSk5ETTdJWUt5TFhGX3lPWVZlUUF5SEcwbkpGbElpNW1pSm5PWDRwNjhveW9jcXJ4UzR6cllwb09hSDRyS3dFNmREckRreWJrd3QwQS1nZGgwWjVsUnYyUVRZMVA5NHhCeHpSTG40QjQxM2RQNUxnaFNmcS0ydmJXdw?oc=5">Clinics Should Not Delete AI Scribe Recordings Until Patients Can Check The Doctor’s Note - Health Affairs</a> <span class="src-name">Health Affairs Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiogFBVV95cUxOUzZUUmR4VmFNUDJUSlNHb3NUWUNkZVZEejY4RUl6SVNhbERTNDkxTlY2X1hsMkVxb19SNzA5d1BJalJBc0U4VTRET0dGaFRqbU1rY2h3blFGbVRJcVZXRmJlZ0RURzJ5R205MHJDOUthNDRsNG9icXpfMEUtM0xrdXJTb002LXg5cnRKR2tHQlBGdEg2VXdLN0JOUEJscTFLMVE?oc=5">CMS Announces Lower Negotiated Prices for 13 High-Cost Drugs - Centers for Medicare & Medicaid Services | CMS (.gov)</a> <span class="src-name">CMS Newsroom</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxNZndyalo1NGlxbHFTMk5kQXhSakdGTVBMSzh6bGJXS1JvN2ZndWlyZVQzZmVOTGcwc0VrR01odXRBbmJBTXZ0dTJhdmNXM2ktVnlIaWtKanMzRkVUUGJRV01xZE1KWER3RngzamFSVXllYVZqVUN5TU5xZ2g3Q2NnSzcyN1hfcW5fX0x1MEFLb0xqX0pzdEMwOFU2UQ?oc=5">We’re launching Humanity’s First Exam and a Kaggle hackathon to test LLM reliability. - blog.google</a> <span class="src-name">Google Health Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMilgFBVV95cUxOb0hoM0NNeGVCdFJ1aEFjdEZlUVl2WlRpOXFncmlWMHA4bFF0V1FoLXBYRDFMM3BTQU1sOVRpVk8xM0JIU0hiRHBiU292RTZ0VlVwS2IySjJZenREN2dhQU9GLW40SWdXbW0ySFQwejVBNDd2cFFNTHlGYk9nY1VBbVFWeVd3WFplNlc1UERac3hST2wxZ0E?oc=5">Data + AI Anywhere: AlloyDB Omni integration with local models - Google Cloud</a> <span class="src-name">Google Cloud Health Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1qUDRpSUxsRTJ5bzJ6Vi1rRzd4Z3FzR1cwZ0hIYnJCN2xFQmFPOUJqamE5eTUxWTEzX1oxVm9BS3dkVmJ3blRaR2NMeGlId3k0MkhoUThINFI1U1dpMnZuSjV5ZVRieHM?oc=5">Copilot Plugin Catalog - Microsoft</a> <span class="src-name">Microsoft Health Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxNQnpQYnBXZVg4Qk5YaDBya29mZDNhNkRpeTZQWWJONDkzZG5Ca2pQbkNiVEFxSGo3VzVCTHNUT1FoUUVnRkswUmtsTmxVVkI1QlpTdE9peGFoa0xjdWVIa0JHd1l0QzVKS2ZLVndTRnJ0R3JILVYzdGZ0V1NUS1FyM3lxc29fUXNZclZiNy1aU2kyQ0xsLWFqbUdQOA?oc=5">AI based detection of borderline aortic dilatation on chest X ray - Microsoft</a> <span class="src-name">Microsoft Health Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi0gFBVV95cUxPRTVfVEVRUTZRV1R4d3licC1HVHdkbUlWSmcxSjJjamptQXNseDk2VVBXdWNfZ04yS0tMUll4SEQ2RVNTZ0NjekZZQWtKeGtqaEFIWXphbXRUU2ZkLV9NeUh6MDFwdzI0TjZ4a3prbVRqaEt3b01hcjdjZXk1NGI3Yk1zYTN4czNKZ2luU2dINE96dHNydHpkT1JxbThzYW1NM1hJYlpEZmRLN19LbWRBVlZ5YXhfUDY5bEJIdWg1RDFIbU5tM25LYUM0cTFrZENwVEE?oc=5">“What Should I Do?” Guidelines for Responsibly Integrating AI in Software Engineering - Microsoft</a> <span class="src-name">Microsoft Health Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMilAFBVV95cUxORjFBUDZrdjFBVC1mV08xZkZJaC1uTndPWDZ5dEZqa0dZWG9nVTZabnZ5Q3lNYV9WSVVDV1dLNUZtZmRybXVOTFZGZ1F4ZUQ3SmdOMXA5MXdmcGo0MHNvbzdGb1ZtaGo3MHBRV1NQdThHSVFRSVRwUkpueF9OeExGYUJxNktTUVh3Nk5vZ20yWnRHSk80?oc=5">Switchcraft: Model Routing for Agentic AI - Microsoft</a> <span class="src-name">Microsoft Health Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxNX0V4OGozUWxLbjdzTmJYeU1qNXkyUXdFYnpnZjMzWFI3akVVc29fV2ROc3J0WHNqaXhhdUFBbDgtOVhoVlhvTGg0azVDQ2NKTHlydmQyWDFtYllZYjRTT1dTUVQ5bThScGVUc3NDTXBJTEdnLXhTRE5sc0Z5c3pJYThn?oc=5">AI Astrology, Horoscope & Kundli - Microsoft</a> <span class="src-name">Microsoft Health Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMibkFVX3lxTFBEUXZUT09iSXZKR0I2Tm0yT1Y5dFF6VmZuWXJiV3JacDVtMVNXdnZqc0FzUUZYZy14am1lTllIenE3SEZwUjh3b1dxQ1FTTVFaTEtCRTE2QjV3dERSaV9WbFVtZE1LQzhPTHlfTHNB?oc=5">AI DICOM Reader - Microsoft Store</a> <span class="src-name">Microsoft Health Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi9wFBVV95cUxNUF96b1Zub0RsR0FPaFo0NFBCOTVHcVNCTnNyTFZZbXhuOERDUThXN093MExkSHpEbHp5eG1OOWlURVFuNHRRUXNjbVUtTUdOaXh1TmEtY0Z6Nk80SVpIcS1CTDlvbE05a0xhcTMtblhTR3UyTXNfTGZadVVLY0N4ZGozTF9UcW9jQkVUWm9Pc25sdXRCWjBRV0lYR3pmc25DMl9pVElkTGx2ZlhIQ19uMmUtTUcyenh5b3J1VHhya0R0dkg3am04V21JTmZZdDBEZWtaUWNfdm1VXzJubklBZHhzc2JUYXVTWU1YQkpLai1oa0c2Q1JF?oc=5">Draft Calibration for Speculative Decoding: Accelerating LLM Serving by Matching Draft and Target Distributions - Microsoft</a> <span class="src-name">Microsoft Health Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMizAFBVV95cUxPVzh4enZzVDh3MXNzbnkzNUxyYWZTUkItNmtxbS0xQlNqNERIYVNvYlU5U2ViSmgza2JIbXJDclBWamczdDVNNnBuc25NMWVhQUNNMUFYbFhNTTFiVy1DcTl4X2M0dnJvbE8xajQ5bld5VjF2UTRqcDZxQUFyWEcyZW9TQmhsSi1naDBlU3doX2l6dEpuSGV1Q0lFSEVucEY2RFlHdVhKcnZsd0NPaWo0S1pBeW5NQk56bFFxWHVGbFU3ZlQ5QWoyLUZjT2I?oc=5">What defenders need to know about ARTEX, the agentic AI framework threat actors abuse - Microsoft</a> <span class="src-name">Microsoft Health Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi3wFBVV95cUxQS01GQmx5VWZRZDdIcEdUSzJrNFJudDc2ZHRER2lFMVlmRElKSkU4WjN0Q0QwdGhTbWNmaTA1QWdXdTBDWUZiSlBTVHFHNUJjTE5heGtJQ09ReWRqd0FXTUR0ZmRXd0ZGMUh4b3FWeEFaQ0NvOUFqUjVoTUlQQWx5RXJLdUxIellpVnhxSktYVWF5VGhoX2s4VC1ocXd0ZWxzOW1UZzVYN0toY3ZaUlB5dzFqZURZZDhmYVo1UEVMajBLWnotWUpTbkRKS1lqWDdvTDlXeTZPNVlPeWJXZmRn?oc=5">BioRender for Copilot - Microsoft</a> <span class="src-name">Microsoft Health Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE5waEl0SVNDalpYSndKTVVSbThDeWpkWjgxYmJ3bmREdElDYzVhd0wxN0t1d2dnamVCNGZOOWoxMkhDVllEeVlfVUZ4SGo2X3oyZ0daOTNFUE5rczI4TVpNTjM2Y0w2aWxOakF0UG5EY3JTSXQy?oc=5">SharpNotes: AI Notes — бесплатно скачайте и установите в Windows - Microsoft</a> <span class="src-name">Microsoft Health Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE1YNEdWT1dpdVNjNlE0M1hKVUJzTVVsbC1pRkNQanVZMm1PRVhISlY0WE1tMW9VNTl0WFZZcV9LeTg1S3NRTVFwX2staFo2aVFseXhuTXFnS1BIWThHQnFTV203YTBPbi1saVRvN3hhYmJFa2ZQQV82TU83dXdTcVk?oc=5">Physical AI at AWS re:Invent 2026 | Amazon Web Services - Amazon Web Services</a> <span class="src-name">AWS Health Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiqwFBVV95cUxPbFY5aC1iUHRmRG1PRktfTGJRODYwajlpVlRDVGpHWFREWVJONnItR0dDdnp4MGV6bkN6U0ZlOGZ5MEpHVVVSUms0VzUzc0cyVTg4clVTMnd6T2IxMUxPbVd5TEZxdkVkY3VTbHBtT1dYNFpjWThwS29fdzJuWFFXZzBBTlhrQmxxTTNiVjFjdENGeXYtSWZIb1RwMm4wcE8yTHV5UTVKY0U5V1U?oc=5">Medical AI Safety: Beyond Clinical Accuracy to Timely Clinical Action - OpenAI Developer Community</a> <span class="src-name">OpenAI Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMijAFBVV95cUxQdjE3eXozMUVtd0JiYWcyazNVQXpYbGpJd2JnWDFoazN0V1daTzl5TEV3ajlFaW9iVjNIMGdPOUpTdWdXcVJycHA5TnVlVnB6WGtJVkJvQ21WUHp6RDZtajhhUDhZQTAyZEM4WFMxWTZPdzl2MExhblhMOHFYTEZZbDhTSWdoZ1FNSlY5Tg?oc=5">2027 Predictions for AI and Predictions by AI - OpenAI Developer Community</a> <span class="src-name">OpenAI Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiuwFBVV95cUxQWVNJWUd4V1Y4eEtVOTRHN2tvU3FuLXQwNVJ0bXQxX0d5VlgtMjhDckVpQ2JiNkJna2JsZDdXNDZ1QzN4OEJVa1g5aDRHU19YX0VTZ0xzaERQWF9JcklXTl92dWhMNlIyUjBtbTU5OXN0UFNFeVpmb01WOHVDUXVIcG1NbXNnT041ZW0wSEpaTFYxS2p2ekhxT2pLbmNlWXo1V0sza0ZJSmw2cWNSSzRZOUNiQWFFM1hZUGYw?oc=5">What Are the Key Differences Between Data Science and AI, and Where Are They Used? - OpenAI Developer Community</a> <span class="src-name">OpenAI Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMisAFBVV95cUxNMldZcGMtWEJpZ2NGRFk0QWtUNTh0aExTVE9MUGI3SkV4Yk9uMjFTLXRDWWNveVdNZ0sxSnJYVjEzbjdHY0JCV3ZpYjE2RzJ6YTN3ZE0zS21DY1lHRmFTZlpJb0JMVDhMWmM4alVzSWFaR3lBNXl1ak04dVhxWl9VdjhaeENEV2prUG9sVHZXRGF6Q1dfdUE4REJSdk1qb0RkV0ZkMEw1X0F5ZFRSeWRWNw?oc=5">AI World – A Vision for the Future of Humanity and Artificial Intelligence - OpenAI Developer Community</a> <span class="src-name">OpenAI Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxQdUdrY3JTTDY1dUVDdmtOX1FZZ0lUbGJjeDl6N0FzbnZMdUdUQjVKSDJIdXFYRXV1Nlg5MnY5X2lGV3ktakVQeG9udkRnTWtqdmJQMjZRdzZQXzRlRlVLY3R1YnZvcm91MEJvQlgzdW9BaE56cVI4Y0NlNjFxY0ZuN1Rn?oc=5">Cyber Partner Applied AI Architect - OpenAI</a> <span class="src-name">OpenAI Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMicEFVX3lxTFBPNDc4bUstT01SWVNidndqTDB5bTRCaWJ1QWp2TklETmRtOW0xem03bmN2VmxZdFRucDNYYkdDbDA4NE9mV2RaNkRLQTVXU1EtY20xbXYwQzJPQmg5NHh5UDNfU2NJM2pfMVVmLXBvNjk?oc=5">AI Deployment Manager - OpenAI</a> <span class="src-name">OpenAI Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE1jUW91czQ5NHdET1BYQXUycEhULVBsaVN5RUtYbG9CNzgxQUtlZnVocGxGcnp2ckZIeU0xcVZWRG5JREQ1clc2RWxCVUJqYXJTMXp2OGM4NThJVWtZZzV0bWNMcEpELWFLNW9MdjhsQWNGTzFqZmc?oc=5">Partner Director, BCG AMER - OpenAI</a> <span class="src-name">OpenAI Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMinwFBVV95cUxQSVcxdnBnekRxb0FsdHBCSm53TndiRmR2WWpQWThEMzZvZk02NW9GR1lsVGU1LU83X3I2V0NuVEJPeU5tamxLWnotUERXeF9oLXZqcmpPcG5kcV91Z3BEQnVjSnlhOEl5STdkNWREWEpzMHpOQWVIeUhZNHNYUXh0aEtTbGV6V2s2Zl82U1RJd0kwODRUYzRPQngwZDQ0NWM?oc=5">A Global AI Employment System to Help Poor People Worldwide - OpenAI Developer Community</a> <span class="src-name">OpenAI Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxQUVc4dm5SYmI5N3l6QW5HRzhNZm1YbS1PaVMzYkg3MzJkVmtpejJ1WDJJclJQT0sxTERrcXdHWFdBd1k2bTY0S1hOTVBRQnlpYTMyQjJBVU1JZFBhZlBLUnl0WGs5dUVVY0UyQWxLOHFFQi1LNnJnTVJscTRmbWVWTGpMcG0?oc=5">Applied AI Architect, Large Enterprise - OpenAI</a> <span class="src-name">OpenAI Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiqgFBVV95cUxQR0o4SVgtSk5id2JsaUd1bG13YjkwNmptcDhqa1pEN2RYamhIYmV2aEtJYXV5VU9QcVR6VHRNNG5pYlJvU3lhQ0psUmItV0Z2Y1I3TGVhRlpkNXJDelFCQWpWay0yemNsdE9NTlo4NXJjOTl4MFY3NkVGNmFNRFRKbFRua0Y2NHY1d0NzdDJsRnY5REJLUHlBYlpZSFNSTmJIMGVnNEhic05aZw?oc=5">ChatGPT Student - Affordable Education Through a Dedicated AI Profile - OpenAI Developer Community</a> <span class="src-name">OpenAI Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi1wFBVV95cUxOMDczNHh0bGdoUXlDLVNmaWhqMjczY0ZaamhaNmV5UEFlampUX2N2cVN3YldpMDJ6Y0JnbnVkU2dyZXBHNm5zNVN5azdPVjkzM3dXLU43VXRrQ01DZjctTzlHeC02Y2RJc2pYMHc1OXZQVTVoSmdsUTBib3Y5d3k1UUJGVU4tTDZ6a0tlTmluRWs1UXphQVNBel9JWExLN0R2UHNiMm8zSlVMcmtUYW9yOFNLdGhONEtGbkVwZ2ZBSlBaM1lfMFZXaVNsTy1nLTNZSEkyMHVwNA?oc=5">Strategic Product Proposal: OpenAI Companion – Holographic AI, Personalized 3D Avatars & Gaming Integration - OpenAI Developer Community</a> <span class="src-name">OpenAI Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE5QQWdUV21Fa2dHR25yU2RLd3Exd0ZQc3RERzMyZFBtWWhxS0NQZjlWR21rWXZqa3FYbmRlZEhPRGhXb19XR3UtTWd3YTdDR3JwM05VTzZoaW82UDdGQWNF?oc=5">Working with AI - Anthropic</a> <span class="src-name">Anthropic Blog</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimAFBVV95cUxPclBYdnI4QUZlS1ZyX0Z3VjQ2RS1XTTFfaUU0TTF1ak5JRnlKeFlhRnVicXRPcFVoYVhKNWtzRHhqQ2EwNnl6LWVDMFF0dF9YZFFVYi1jR2FXQ2lyMHZvcVY1RGZVOFVjMGFVUHRpdlUzb2c0b2VLblpoN1hoSk5IU0FQdzJxZExBakVlQkNQZzFpcFk2VGdHXw?oc=5">42 state AGs are trying to stop Character.AI from selling users’ chats - The Verge</a> <span class="src-name">The Verge AI</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxNaHlLWkxaSGRCMzFRN0ZDMERGYktVVGt2TjlRV1NIRGtuYTVKNjU1QXNsQjJ6ejIycHUtMXliSlBRQzdXMHM4YWN2allKY0M1NXg3cmN0WEl1c19FUlRfMmxfc3htZG5tNkQyOEExNG1KcXZ1SzJpaFZnMkQyaXJyZnZvdE4?oc=5">Nothing’s upcoming Ear Note is a pair of earbuds with AI transcription - The Verge</a> <span class="src-name">The Verge AI</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMijwFBVV95cUxNSFBtLWJFUmowSUxuemdmOWliY3psOEp0WkZoTGVTN0JUWXpzXzBoTDlxMGRuekFKbmRzMFBUel9Mdi1oemJLdGtHLVF3UVdJeDZyMTdOQTZ4TElqT01JU2hJSVlYSEVfMDQ3MEs0VVl0c3Jkblh3b3Blb01lUHJFeWJQTm93cGFiR01kOFdXVQ?oc=5">AI data centers throw another wrench into chaotic UN climate talks - The Verge</a> <span class="src-name">The Verge AI</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxQZEl1X3IwdWxWdGJBMUg5NGN2YnNob3dxOXpkMURXTFdGYkVBOEYtUEJKRTN5SjVSczdoVUF5X2dUZEdWRVFMVFJ3X1ctZk1nRGhoN0RWSFRtRnM1ZnFDZnZiNVlFMWlIckQ3RllDaWM0MzExelJQQmdvWEM3U3lPajNabEo?oc=5">Amazon is reportedly in talks to end Muse AI shopping block - The Verge</a> <span class="src-name">The Verge AI</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi1gFBVV95cUxQY05zSF9sbW9xckxqTndudVEyWHlGTmVRZnNQQ0d4eG1LOVRZU3FDcVcxbUNfOTJPMmp3MUFMMW1DRk5nWjVQY1lXbkhoMzhiNkYyWk1uMC1CYWxaTE1JMXpPSFpVVHdTZzZ6OHRhSVJVS2pFMXhsUzlocjJ4RDlyMXpscW5xemY0c1lyc1JvT3k3SWVOTmdnMEd2VzhNMEZCZzZTT3JRQlNJSGFuRkxldnExZmowdlg2N0pPajhFdUQxYVNVYnIyY0p3SVVCQlpRRmRKeGx3?oc=5">The New York Times warns photographers not to update Photoshop over AI features - The Verge</a> <span class="src-name">The Verge AI</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMigAFBVV95cUxQUEtjZU45eVl3cURKRjJmcHV6SXNVYVFjUldfS0tUZFB3LXJwOE55UVVXYkxWZVlXMjQ0di16ZlZ1cHZZekJPMC1MZE03RHZpMExIMjdJQXJZRkx1N0syYlVjQ25UYW41ejFWbVktU2Y0dTA0V1BncjFtWEFwZlVKZA?oc=5">Nothing offers a full look at its AI earbuds and charging case - The Verge</a> <span class="src-name">The Verge AI</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxNNmxSV3M0eVdCWk9fd1VDT0k0c3NHU1pzRXN0QTVVY3dFZDNkMVdnS2xIOFRwb2VCNXdsVXh6Wm93UUhQZHZNV3RrV21wZTVYZG9tTklzZkdFRHhCS0VETjVTQlJNR2NoTUFlOE13OW9UaEluWkx2bzE2Y1BpS092TjYySDh1blE?oc=5">Google’s patent for custom AI video feeds paints a bleak picture of entertainment’s future - The Verge</a> <span class="src-name">The Verge AI</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMinwFBVV95cUxQUW42Q3gySjYzdURoTHRGX0FaQ28yT1NUa0lETl9yVnNfT3h5OTdSOGpabm1wZVFaT1FJdUtKS1B4N1c4UFNzUXNlZHJGeU9oZmZBU2k0R2tScGhFNkNiTW82T0lhTnRRX3dwb0stQnZzaGNyeC1Mb012WlhZdWtwaEJIdTFDUUtUMC04eldWaDVJM1Z0MlFWeE9EaTZ2UTA?oc=5">Claude AI can review pull requests and ship fixes on its own now - The Verge</a> <span class="src-name">The Verge AI</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMic0FVX3lxTFBQelZURlllZ1MyUlNzRWRYYmgwWkJuWjM3MnRsdlNaTWlYMFVvYXhmQ2xGeDB1Vjh0UXlQOXpJOGIxc2F2Z1VPQUJkSDVNcS1jSC1VN2hyRjU5WnNtUEYxNkFmQVYwb3BpRU1pZHV3alprLVU?oc=5">Tidal will start banning AI-generated music next month - The Verge</a> <span class="src-name">The Verge AI</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMingFBVV95cUxQM21nTjV1RFlsenY0Q2w2VDFOZWNWUzllSDJHVlFxOWM0UG5OMlM3TGtvaUhrdHRtdTc5bzNwSDVUMEg4MDRaTWhmaDBOY01MQlNmZ3lnRWlmUjEyamx0RUlrQ1ByWmxNc0p1QTdHQ2RlZTJGdFR6VWVaeU9tZnBZVUE5S2F2c1BzalNNNTlKamVKUHd1TmhFazM4OVBGQQ?oc=5">David Fincher is being dragged for suspected use of AI in his latest film - The Verge</a> <span class="src-name">The Verge AI</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxORzU1ZGdtUUxNMjlhbnIxNkdxelBPeWFxSWM1cnB1VjZVSVNobktGb3l1VzRwaVlyNEh5RUc0T3pjbEN6WmphTElFZVVmQ2JjeENiaC1sYTdjcHo3OTlyQndxUkZvQUhwV1RJNjBzeXRiRlJzRDVmdzZQS0cxZGF2OHVHMnFlS0VfQmUxZmoxWnhpTHBNZ0NKTDNFZw?oc=5">Ubuntu is working on an AI launcher for its Linux desktop. - The Verge</a> <span class="src-name">The Verge AI</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxNRzJOMUdxSEY1LVc3R0c3VUF5b2lidnRMdDdTek4xekF6WDBmY3BrSFNDXzEyQXJrY2JyejM2X0RGemd1dkFtaHIzbGVKRWhMb1R3UFcxclNsT2NkYTlSbFo1NnFBdG81eTBLb3ByZ2M5VFZxdWRCa0NpQnRmYTlROHlB?oc=5">Now Google’s Familiar Faces AI feature works on Walmart’s $35 smart home camera too - The Verge</a> <span class="src-name">The Verge AI</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMivAFBVV95cUxOSjEtXzJER1F3aTM2Zm9ENVBuZEVrRHlDTFlOMjJqWVo2MmZCZ0U5Z1paSVdKTllfVGhlaGlwX1JtRjh4Vmh5d28wUl84Sm9GLXNTU1RIZmlzanl0TXpobWNsRWdsRE02cG1vMVpSQmRKaDVvNDlsUk5tTGZ3Q0ZIWEZwYXUtZ0ZRR0pwd2lrazZnOEY5R0ZpQTJEOHlnZ1B6QVdqWmpSbTFiYVFWbHlobU1LanpleFBYYkdISw?oc=5">Preparation is key in adopting electronic prior authorization - American Medical Association | AMA</a> <span class="src-name">AMA News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMilwFBVV95cUxNUkI5Y01mVzgta1N5OHo1T1VVc0ZKM044YnVPWmJfUnBxQURhdTFnbHZDYzNaTjhUNE1yZW5kUDF0RTJ4dlBMZFNJNE5xV1BTQ0ctWGdVRmo2dGhOdEtPQ29aNm4zMXAybl9xQ3FGa1N5T0g0aUZfeTFfb3JDTEc2TWJFM3hEczBfY0hLUjVOMU1LUnczcVhB?oc=5">Public Healthcare AI Network launched in South Korea - Healthcare IT News</a> <span class="src-name">Healthcare IT News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMirgFBVV95cUxPRHhhcXEyUTB1U1FCRjdhWVRpWjdqMldaSWF2bzRhd1QwSHN4XzRXaGxHaE1NRkxqeGdHbFp0NmpkRlc3aEhnSjFfVHJHb1FUbzRzdnJRYXRtTEVVWU5xMjcxYVBRV3JyOE9MS0h1elhaZ0IzaGFlUlZHOEhuazM0N2FRc1UyUFJKODZSUzRqZkNXQjVUbGVQYXhXQm05MGRsTFR2VTBicWUwQlpEM1E?oc=5">As AI spend shifts toward clinical care, IT decision-makers take their time - Healthcare IT News</a> <span class="src-name">Healthcare IT News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimAFBVV95cUxPMGVFYklIZHRxcU5aZFprR2NvaTNOUmREb0hmUnpMRGdqX0E3VVVfSlhXcUtXR2o0Vm81X3FmYU5Dc0RESFhQellZNnVtYXc4Z2dLc1BpeDRkbGJ2dGJ1cFhHYVY2aHF4Uk1GNWVCOVVjS21CaEFTbXJDWV9pTTlVUlotcWgyVmZYSXJEcUZmTnNuODRBQ3ZfUw?oc=5">When it comes to AI regulation, the public has an important voice - Healthcare IT News</a> <span class="src-name">Healthcare IT News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimAFBVV95cUxNeDZPQmo0NkFETXBBN2dGTG1Pa1l5Y09qMTZnTmVVWTZ1SkI5UHZ6UzNIeEpRaDdwdXJGT1gzWWNVSmdVVFFZYlRiREFTOGRZajVMbEdwcndvZ0RRUkxNQ1d4aW9NVTRLeGJyNnZHTzdRSE02eVNucWlGNU5iNmJjWkRhcEdrdE9kYk03M1JELVowSWJpeGRCbw?oc=5">These 3 AI use cases are assisted care priorities for UCSD - Healthcare IT News</a> <span class="src-name">Healthcare IT News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxNRzVmaWJXb204S2FRN0Q5ZEpqZW5Ba09HN09aM3BRM3RTX0dVemc1aHBLMWpSSFdwbmt0aUJsdVY4R2pYLVhvemJGMEllZzdwc1dLZk91bDRuZ2ZzUS0tV2lpOU5FUm56Vk5KY2U4NUQzSWJmNUxpSnI2OVA4UE95QkR3?oc=5">Radiology leads healthcare's AI adoption - MobiHealthNews</a> <span class="src-name">MobiHealthNews</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMipAFBVV95cUxQRXAwWkRJSTR2dmZlaGQ0NkJWd0s5TmNCU1FkYWNJclBlY0JLSlg2UlJULUtLeEYtN0ZRVGNHWWhUSWVHZ1hDYXFBR2lsNmZDQm9yckdSRmNpQ2V5czZ5blpOOEJaR2M2dzJnRlI1czA2YVlDVUlteGJYSUZsNTFfWXhJWHRCYjFuYUF2bl9NUWF3Ym9KVUJKS2l1VVlrM3VqLTZFZA?oc=5">Healthcare services, technology revenue will top $500B by 2030: McKinsey - MobiHealthNews</a> <span class="src-name">MobiHealthNews</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxPZTYyWnk4eG5fYk9KOThibEdOeVJjdHBaVlRudUlWS3dZN2J4Y2h2NmtoQzJuMm16OFFRWnlDbjhPOENfQVRiR29GVXVmN0x2NGRLUmpScERUTlFHT1o1eEZ2WFQwYlQtQW00N0dSdFNjaVlWM2tvNUxHQXA4YWdodElvaTZqZWktcUxQczFzWjk1QQ?oc=5">Leash Biosciences raises $11M to train AI for drug discovery - MobiHealthNews</a> <span class="src-name">MobiHealthNews</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxPOUItajNXSTdFb05yVkJaWjBzc1pFbURJNlYxZUQ3WkNNX2hmdWQtampVQTJEemtVN3duRV9IdmR1S2lmckJ4dm1rZjJJakd0a0R2V0JUT1hPOXVzMkxYR3BpZzFQMDdldzNYZ1Q3eDN5SlYwWkViRGNlVGpUekMyUjQ1UmFITXNkMUU2NVpuNEc4d1ZHc1FMZURB?oc=5">DeepHealth wins FDA clearance for AI tool that predicts cancer risk - MobiHealthNews</a> <span class="src-name">MobiHealthNews</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMifEFVX3lxTE5udUc2YUhvSXUySzBRY19SbTRWQU92SDZWdWJCTXQ0UnBTbUotME1MUU1odm0tOG5uVTdjSWV6aERnQUp3SGxUbjhZWUJkbWcyVVRmRkZfY3BTUnJMQ0x2RUhMRzc3OGxDY2VsTnQ3RkJRRkplNzRwR0pkTGw?oc=5">AI tools can provide new paths to care - MobiHealthNews</a> <span class="src-name">MobiHealthNews</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMitAFBVV95cUxNRmxLZjN1SkswQl9FS2drT0ZIQ21KZmxMbUhGd2RJRDE5ZWQtNUhPS1Y5b2RmN3UwMVFXX1JlQVBoeGFTVGE3YVlSSno2eE9PVm9Fa2dlS24ySjAyYmtYZmJjdEFvVndnMjUzNHdPaDhZaUx2UVB5QXppM1lrUFRxSHJkNWpaQU5fenhTdWk1dFNaVG1VNUo3dWY2LWc3Z0RjN0RfNEZhRFNoZnhxRl9wbGNsVGM?oc=5">Waystar to Bring Revenue Cycle Intelligence to Google Cloud’s Gemini for Healthcare - HIT Consultant</a> <span class="src-name">HIT Consultant</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMitAFBVV95cUxOMENQOU1zV1owTGlGUUFya2pwMjMyT2pET1dwWjh1clRLNU1QUDBmYlFOczkwQWNoOC1jV1NXU0FWVFZHN285WkY2NEh1Sjl3VFVmY2JEcGwxTlczV1VpR0RQazY0X3UyRk9iZUN1RS1DWUJpdkd4ZzhtNG56eEdWUmFhRGlRYnhtQnIyOTNsTEFUNmZTNTZ6UVg3dmNDZGlseExNcklDLVE2ckt5dXNwTEpfcGE?oc=5">Innovaccer Expands Gravity Voice AI with Grok Voice for Autonomous Patient - HIT Consultant</a> <span class="src-name">HIT Consultant</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMitwFBVV95cUxOd1h4T2FQN2NaM0FLb2RhX2pqM2poajhsMUtpdUp1ZVUwc3Jwb1JDeFZEOWpscFpSQWhRRVlkOWh2WTNsMmQ3d0Y2TjkteHkyNHhYVk5WZjllU0diQ1RMbGtHOUpQTUk2eno5bjVDRHo2c3RUdDEyQ0VoR2ExaFhPYmlkRzVTWFdRZFI2RWduQ0Q3RzFkZUdvVnAxb1NhM3NCWEljRlpVcENSZ3pfUDhpLWdmdDBreTQ?oc=5">GE HealthCare Expands CT Portfolio with New Platform and AI-Enabled Workflows - HIT Consultant</a> <span class="src-name">HIT Consultant</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiqAFBVV95cUxPMFBJSFdPc1lXTFBYLVhWNi1FOV9QZGZQMXlIS1F2TVY4OXNTYnJmeHJJZG9MUFB1RWpxdjFFS3o4c1o0NXA4WGJrRlFlakhYLTVIaEk2Mk1PTndMdVYtZk9tdmp3VWlEcmxaQkRVazZObW5nUzBPV2VHUXVuQjRhdU9lU1hZM2l0NmJlV0VSWGJoQW5OYkhYOTRTYU1QUW16bU1iQmtiYUM?oc=5">Cook County Health to Deploy Epic Enterprise EHR Across Hospitals, Community Clinics, and Correctional Health - HIT Consultant</a> <span class="src-name">HIT Consultant</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi2gFBVV95cUxPN3FLd1ppZ3FPVWtQc1FtaThZRzBSdFVPdWJKaE9iMDluRTJ6cGEzZVdCQ1pYTW9CWGNDTlAzSWFnRDd2SkpBV1VzekpoZjlTRTU3MHBnV0RLX1FSMXd6cUtmMG50UENPakhLeFVhMmR1VzZRcEZiQ1dGb0lnQVJrVHhxNFRtcFdGMzFtZFNkampqeklLc295ODVZYzFCMWxneno0R2hrYXprbjZ3WGp1THJ1dGN3S05rN2U3ZjRNNloteHZpbmV4eG1tTkhYQzA5cjlKOHgzNDRlZw?oc=5">5 physician specialties least replaceable by AI — and 2 most exposed - Becker's Hospital Review</a> <span class="src-name">Becker's Hospital Review</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi5AFBVV95cUxPbWs5QWdRQWVSWnREdjNtVkNORVh3NzRMRFhhQXZITGFIOWJfMTg4THJjZGh1WF9NQkx3S18zSkk4TFBaclZHOUkwSmFXYTBxdUxDeVEwSHB1SE5MZng0ZWJvQk5SMkxka09qMmIyaVNBQzRZdjFnejNWU2hsc0tYRWVWdUJMLURhVVNGUm9iZXppY0VuOFZFcmhFUDdJSEd0Q2UyZkp5SmIyU2drZy1xWENmWktLaEFDdXM0WlVZRkFIYmJ0YmFEM3o2SzRPemMzZVNta28yYXowWDJMQ0Y3dVNrV1A?oc=5">‘Moving beyond AI pilots’: The top priorities for 19 health system IT executives - Becker's Hospital Review</a> <span class="src-name">Becker's Hospital Review</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMitgFBVV95cUxNWlVHMEFhQ1NpUDdhY0dPamdCdDhIRkZiNnFDc0VEVDlNckRsak1NcEpoR1dGa1FSQlp1ejJIdXRCUFZTWHROTWZvLVZhd09ibXpkR1B3eDZXVWhxb2NBU2RuQWluYzY0dDRoUzlzRmdBVE03VUItTEF6TmZ3R3BudlQ1QXR1U1I2eEJCY1dOcVpfM2h6RVhfNmZodXh1NzZtV05kN3p1TEFwV1lrVmY4X0ZiSE43Zw?oc=5">What does AI-enabled care actually mean? - Becker's Hospital Review</a> <span class="src-name">Becker's Hospital Review</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi0wFBVV95cUxOR3g4ZXpBckk2WmZZaWZSYVRnODJCM3BuN0JmVERQQ3ZnS0ZKWVlLd0FWNHp5d3ZFVWFtaE1MaUJsU1JKdFdYOFZ6cWxJNWMwY3FuczdQaHdhZ190M0dZdE42ZE5WS19rbmFOMktoRHJILTlwV0dLWGI1R2RMMVEtSEdSZmhvRnJHZVZFejFHckVvcDVSdkR4aDB1MkNtNzJTSVBzT2dfU1hmRUQ5SFY4MXBDUHdvUUFEb29XS3VaOXVoNHhMdmFpTU1iOThhREtWcVYw?oc=5">77% of hospitals now use generative AI, outpacing predictive AI - Becker's Hospital Review</a> <span class="src-name">Becker's Hospital Review</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi4AFBVV95cUxPTGNBSjdlRnNySW1JNDdqaHhxdE9BYTllaEVWMUJsTVNOMWRsaU0yS1pJWThZQWFYMkVFQmV6M3QydHNIVXVsNDU3Z1h3T1pkaU5FdjNhTk0tUFNaTjgwWlEwQ2JHeUgyVW0xRy1lbDhlNEoybUNHRWQ1WHU3a1FOZzdmbFZlaWw1R1RsOTYzYkpSVHd5MUtzZnpaMVhYWGdSUWYybl9fQjkwclNydXFXbzdieGh5LUg4U3M5QVBWMUNPSWF1N1ZzNXR1U2o4dVBTMWhlMDQzY1NFTUVwYmtHcw?oc=5">Microsoft tests Dragon Copilot nursing AI beyond med-surg units - Becker's Hospital Review</a> <span class="src-name">Becker's Hospital Review</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMitwFBVV95cUxPOG5zNklUSkNHMmxCb292ZlpHZlJYZ3hKM1NacG5YZVRNLTJ0QWd4MFlkOG9vS0tDd21feV81Y1dfdTlDWEp6TmFWbUdRVHhLRVpqR05ZQjJrbXJwUlVlMVV3c2V4MzBBak52LWxZSkdYMkl0MjZ4aUZJb2sxYnlwVnVlbHJyVW1nOUh5VDl6Z0pucDIzMDViRzkxSXFjXzA2RUU1QVdHRXhkX2otT05obW5rY21zM2s?oc=5">8 healthcare AI tools CIOs regret buying - Becker's Hospital Review</a> <span class="src-name">Becker's Hospital Review</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiqgFBVV95cUxPb1JRM3lIcl91ZUNJTzlvLXNoWHFSdWNFZGVPZ1FmdnRVMkpmNHU5bU56Q25VZVZhWnRPeWZUdHFRdnB4ekNWdWJ6bTY2VEhGMk5YWW5scjY4SWNuNDVZcUZxWjc2bVRrVTFSa3VncGNTb3RkNUxGaXpPcy1NNHdGSDlBN3h3WTdXVUhuendTaTFLbDNEU2FZdE5nSUNDLU5GOEl5SC0xSHJIZw?oc=5">What AI can and can’t do in pharmacy operations — 5 takeaways - Becker's Hospital Review</a> <span class="src-name">Becker's Hospital Review</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMifEFVX3lxTE1YbzVfN0hzMU9fUWtmMjJ5STFNcDVrQWZSRzA2ZlVaSFZvbG4zVUE1cE5Wc01oVUJwV19teHBFMXJZVDljYzFhS012U2htWVRhdGlacEpJUlVKeHlDZFRfTU1zSm1RXzFMeFZRbFU4YnBXeGo4ZmRqd1dMVjc?oc=5">Where Health System CIOs, Digital Chiefs and Revenue Cycle Leaders Move AI From Pilot to Enterprise Strategy - Becker's Hospital Review</a> <span class="src-name">Becker's Hospital Review</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi9gFBVV95cUxPRlNWOUl0bGRHVG11YllLMWplRlk4LTYzbTlPNmlLN3Z3eHNkaW1OYnJkMmg2Tlp1RGlaMnB4ZWdQd0lVRFhaX05NVkV2aTdEMFdWUWxwOXF2a1Z1WnNkSXpWWE5GNnJkVVFEWTdab1NDaE9rdVR5a1g2VlNJTHJHWWZlZzZtRjh0M1BIbnZfWVF1dFBKdlhEaGVhSlhFZlZWblNUX2RIZGZQWjFCZ1FRS09YdGhIby14ekh0YmlGYTNYbWtLU3hTbW5DbnZsNDZWQVRaQkZDQmVIS3RUQXJnMi0yY2s5ZURBRndoSEl0QllBcnEwNEE?oc=5">Advancing Enterprise AI Through Integration, Interoperability and Human Oversight with Dr. Luis Taveras - Becker's Hospital Review</a> <span class="src-name">Becker's Hospital Review</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiyAFBVV95cUxNQUwxX1dCcnlqQUprVklDckQtZFRVS3FWbVAzcWhCaUtUdkF0ZmJUY3FqYV9TZ3NYNFB5Y3I4dVdxOWl5UnE5WE92OWJoZThzMEg0NmVERHN6cnlvcnVpYzlTRkpubUYwZS0tb1FCSWd0YWhGTmc1N21EVExxY0dsOEx0UjdlM2xCUFRWT2lpQ2VQTV9nRjZxZkJWZGNQaXRFSVNDWnpwT1Z4cE5CbEZ3UldpOEdJckl2cmlRZ1BaeU4xUmVKdG1ESw?oc=5">ChatGPT adoption pushes Ochsner to accelerate Epic AI - Becker's Hospital Review</a> <span class="src-name">Becker's Hospital Review</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi5wFBVV95cUxOTEZuZmU0WE10WWZOMG5kVUlSQWgwV2lRczdMNUdBNDJTSVRUdm5teHBDVnB5dzc5NUhTM2dSRXVhbjAyRUxrNjFmOW83NnNkLUEySVBvMGt2Nzg3Qy1Mallna29oQWhnekV3c0hLeTRvTUNRMGFiR193cHVnT0IwUUJ4UjRKQ1ZaN09ma0VWTGFIdHNKSUllQlp4LUk1TzAwazBDWmRZNmJxOUc0bEVnV2s2czdjYmIyWUQ3ODd3Wml3SXFQZnlYSXVMMDc2Q2xUYmg2NGZwNWljWlpqbWlSem5OT3VNbDg?oc=5">Homegrown AI app saves pediatric radiologists 4-5 minutes per case: Microsoft - Becker's Hospital Review</a> <span class="src-name">Becker's Hospital Review</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi3AFBVV95cUxOYWF5bDZkRFFpaHRNTUp6cWdBMGpwOENod1IwR2pTNnNLNXI5dmlWMGdGeWhpeEItMXBPYnliVGVXc0JTVGwzVllkUUVLMnM0Z2R1R0o3Ny1oUlgxTUVBTV9qbDNDQ2JpXzJNWUptRVExZnpQa3gzeXVqR0oweklXYlQtRGJiSjdtZWhmRnVjUXJJZHpDZjQ2aTl2dmhUaUVaRk9XTjNfVEY5dFlaS1F6SzEwWGVRQ3gzVU1oY2NrWGF1LXR1WloxdThUTWhQQ185WGZHZmNtX3V4QS13?oc=5">China-linked hackers’ AI agents exploited medical imaging flaw: Amazon - Becker's Hospital Review</a> <span class="src-name">Becker's Hospital Review</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMirAFBVV95cUxNYVJfN2xnTEdHR0RqR3p3aGdtQlJ2d2t3aG1xcHB5SXk2RUlodEhRWXhFSEQ4dDdZV0dHU2Q2ZG9yWWROTDdvclFudno3RE5EY1k4cWcyVHByZ0swcmNERURMTWF0ZkkxUktxZjY3c0dNWEpzbHBEUC1EQm11bUFURVdwN05qa2lZeW8wcE5rOE1DZU9LV2NfdDMyQnF6UVdDbzFXMHlwWDNUMUxQ?oc=5">Beyond the demo: Open-source AI from QuantumBlack Labs - McKinsey & Company</a> <span class="src-name">McKinsey Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMijAFBVV95cUxOdUF5X1FIMDFVdU4zRDhrQXlQNDU1WDdFT0JXVDJxRTIxRnQ2TWFoSW40bUpCQmRDUUNWWnVzVVU1V0hpZ1hrdms3TDVMaGxhMFdpZDdIWkVmS0R5N0U0a25QNXhvOW9nWnExbThSZFROR29DME80TVQwVlF1ZlNJUTIyeEFMNWg5U1R4bw?oc=5">AI’s growing pains, the opportunity to close economic divides, and more - McKinsey & Company</a> <span class="src-name">McKinsey Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxPbjI2TGp6clZwVndzUlNoOFlPTEJjZGprUllMU0pNdm1ZbHUtVkUyVzR1T3hCcjJLeDJIcnN4Tm1wOUM5OGtHRWlfSGZWRDRwWkM0SFJmQUNJaVRrM3kzTzhDUUJVME5HWW51cUxTVmEydmk0Mk8tM3lxemJDZEttVEN6MndnUENS?oc=5">Future of Asia Podcasts - McKinsey & Company</a> <span class="src-name">McKinsey Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiwAFBVV95cUxOS1k0T1Z6Z2JRa2M5TVJwNzFIUnFKMEFrd1ZZNzU3RmdPWF81Z2xPSkZlYVhWTXNiaGJKdjl0VEZRd2hTclI5dkRfSlY5Zkx1anVJLUhwZkpvWmNuVUFnSTJXbmVlQWtfRjRPRlpWMzI3MThxMXBxTWQ0bGlhdlpQWnoxSnZ6QmJrd0QtU0EzSzF3MDdTM090QjN5YWxTOGItZE01SzVOTHRVZDNsM0xLOVF5WmhDS0RkZUN4OGVpek0?oc=5">Rewiring GCC countries for AI: Realizing value in government - McKinsey & Company</a> <span class="src-name">McKinsey Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiygFBVV95cUxNNjhtd0J0TG5PQUFEVS0xUnRia2I5TmpiYWJ1UVpuRTRBanEyV3Vmel9CZmwzMDlJYUZia2FZTTgzRnNzR3pkUlVIS3NJQUpMTmhaUHZKWG9JN0xKbmpHdFpxZWlZOEp4VHVDY3VBcnVZd01TYlZCdXkyeEZYNEhZUnZYMFdvNldiVnhOWXpDMzVGdDRNSnJ3NUwxc0pnNnE2dG5sZWZYR1BQeUIzSVVJQjBDS1o5TXZacUJJNHNJSlVGY3dWU0VtQnZR?oc=5">Regaining the competitiveness of Europe’s industrials the European way - McKinsey & Company</a> <span class="src-name">McKinsey Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxNRVc2T3cwb0RBNzFMRHpkelZhejAzb1lSRWtqOTFuNS1GMjFaY3F0MVFBUTU4ak8tMU1FNGMtYXRnTGJqd0hMaDkxVV9HN1JhOWVTTEFYbEFFcWlnMlNxdjJaeXNsemV4MzhzbTEzZ1NJNEJNQ1FpS0NGcFdhWndEdXBoQmdaSG84TmFGOU9EZjAyQm9tS1UxNktKcw?oc=5">The AI readiness gap - McKinsey & Company</a> <span class="src-name">McKinsey Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMipAFBVV95cUxPZ3VHaEhLaHczaU9EWl9DaV9Wck9GM0J3WlVBeWppUThGYm85em42Q3F3SE4zUzdUN0NyaVp5SVYxcmU2ZFhLQzVoX2VKRjdpcDJNSFB1bkRwODJSdHNjY1pjMG9Ya2VTakpuZ0NNMXBLMUlnMy1oZ0JLNTNGRzR0NXppTERRSW9PYmU4aDltVmNaWGpOcEVYZERVNnJXU19EazBDVA?oc=5">Inequality isn’t solved solely by increasing incomes - McKinsey & Company</a> <span class="src-name">McKinsey Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMisAFBVV95cUxPSmgzTkdja3YzVE1LaEtHbGFYak1oUU9Pei1CR1AwOW4wak5uY3hRQk0wb1o1SWhObGhxTUZDaEZqSUZ0TjdqUS1Ed3hwclZJRi1YV0RLQzZIY3paTzR3R2l0dkp5TkhLYVdXbm5NREhjc0lSazNjRmhJNlc4Y0Z5c2d0MWZ0WWNqNVhWRjFIRUdnWHJvaEYzdmp6NnV3cXd3bjdybm9EVTN4TEgwdUJsVA?oc=5">Global Economics Intelligence executive summary (October 2026) - McKinsey & Company</a> <span class="src-name">McKinsey Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiwAFBVV95cUxQeks2T3dyRDM1NTFhcDE5UTdtdC1sQWpaY0YzRDZfVW5SR1hPUnJqVjFQdlJGQ1FOS1poM3MwUnhGaUZYT1pfX3hxTnFsT1dxOGNEZ05JemV5aHJGZUpneE0wWEVKMFlFMVk1ODQ3UzhCZ05oSHVyM2trV0ljenQ3M1U4Zm1VbkU4bVNhd3RnaWVEQlRLRlMyY0pKdnlsb2dWT3JPRy1HZ1MxVjRaM2kzVlczcm0zWUZjN3I0eGtETVk?oc=5">Senior Capabilities & Insights Analytics Analyst - McKinsey Global Institute - McKinsey & Company</a> <span class="src-name">McKinsey Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxPdjU5UVZvT2EtOXJQTnRJWk5vMzZhNnUtT18zSkY1TDI4cGZDWGR4WG4ta0NWUzBpLVM1UFVQQk9WZEpzdnZpNE12dmdjazhFWTVMWDRGYkNnUXJLdnAwTXVtOVJoMlBBQVo4Yy1RbVFBRGFSM2xrbWlqWEFvbUVwZXA2QmJjWkdvQzdDQ1lESjhmdGUzdnA2QW94TQ?oc=5">A blueprint for the United Kingdom’s next era of growth - McKinsey & Company</a> <span class="src-name">McKinsey Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiqAFBVV95cUxNVzJXbWRKR3o5YUtpSVhDVGl3ckxmaGZyVjh1OHFVLWdyZ0dMa3BfSk9hQm1EVHRYcDN2Y09udXpzLVBnalN5elQxZmdPX2xKaEgxNE0yRGI5UjRtdDEzYm1xMDRJck9pZ2pPYTNFd1R0WjBQeHRMeTN4YTd4N0IwYi1QUEFyUElnNXBibkUzY3lqM3J0WGhNdkdKTlJ2VVVTZ3ZBS2d0Y0Y?oc=5">Check out this job at Deloitte, Manager - Life Sciences Compliance & Transformation - Deloitte</a> <span class="src-name">Deloitte Health Insights</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxPbmdKYWlBVmQtTTJZLXpQWmdKMVcybG1OdXppR19sRWI3ZWVIemJ5WmxzZmRzb2xvSG9NdUROYmtQeUdWRFZLanU2T0c0QmJ4TnM5WmlYTk5FWnczMTdEcmMxT3hUV0J0Q3pRSG9ZeldEX1lMc3k4UnFMWWNlUGdJdUxTWExOUVRQSkE?oc=5">State of AI in the Enterprise 2026 - Deloitte</a> <span class="src-name">Deloitte Health Insights</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi7AFBVV95cUxNOC1YeXI2WUZOOE9pQTZWV0NYWjRNaGNjQ3pmVlVzUkQ1VkIzbGhlOGpWVTVsWTA1OE9qcmxUanJJZTliUzFmcG5jem9ocWZ5UXdUYVBLRi1IcmxLekRNT0x6UlFad0FCZHlRSVRBTTlMeVZRY3M2WFRMa0pybzBZa25LTkdhX2dwcVUzd0FCOURjWG5veDNpUHVDZU81MEs5Y2ExRzhaOTZhUy1acXEwTnAwaF9RaU9lMGZhMEF2a01URUppcVZlQ3Q3M1BhMXVMLUJ3c0Jta0R3Yk1jcDRud1ZvbUxzSk1vTDNWTg?oc=5">New GINOP plus funding opportunity launched to support R&D projects in the healthcare industry - Deloitte</a> <span class="src-name">Deloitte Health Insights</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxPVVlhMC1tREp4RmdUS2hMM2JVSVY5NGl3d01zTmNlYmVjSTI5TTVCSkxrbTQ3UWFsLTByel80dDRlSmRWVVJkdTd4eFBiWF9Qb3l5YjVHcll3Y1Q0QVhibjNMZWJjWE13NTFtZFJMcHZDZ1BBVFF5SGZPUUpQLVRoZWVTUkh2T2hI?oc=5">Palliare wins Deloitte Fast 50 awards | Deloitte Ireland - Deloitte</a> <span class="src-name">Deloitte Health Insights</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiswFBVV95cUxOTmVXVUhaWExvZ3JHVFRPVDlHWVpCd3BiV214akdXN0d1UjdxQXR4MWFXRmoxaVE4LTc0T3VRNGd5ZlN0bXRyNUN0SnRfblE3NVo2S255Mm4yNl92M0pNYldVMmhGX0VLTHVRT0NUV29oNllOTkNuX0ZWb2VWdEt2Q3BaV3k5dEpTQVlwQkZna19KR2pvbzBfd3c0WkFpT1NDajBackkxS1VUNkpTTVNHMVZMdw?oc=5">Spark progress with Physical AI - Deloitte</a> <span class="src-name">Deloitte Health Insights</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiowFBVV95cUxPSzJENDVZNjdvSTB0dDY3cWNxazFyZWRvZFpnTWcyZndVNl85UGNWelhSNHBpb0xjSFlNdE1uWVZUTHdGR20zSWNxUXc2YVJEMHBHRm9hRGdiZzVIQlByR2w4YWFfajF0LUlacDk2MHZhWDlwOUpVZkFMd0hWdFJrRzd4bjRiOV9CQXMzbWFrWFczeWdjSktXb1R1Yy10cDdUN2V3?oc=5">Check out this job at Deloitte, Product Manager, Benefits - Health and Welfare - Deloitte</a> <span class="src-name">Deloitte Health Insights</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMigAFBVV95cUxOOGxlYW9sUE5xLW1fTWZvUURMM2JMTEMwWEI5YlRoa3hoU2ZXb2FKZ1dDY1lGVEc4R3lJWnZWNkgwN3dFVzd5a2F1Si1UbWZfQWhJSG1NMzk1cktZSUZOOTVuenZETllDaHJqRGg4T3p0ZC1XbWwtZWNEQU5pUmZRUA?oc=5">Julien Marquet | Partner | Chief Strategy Officer | Deloitte Luxembourg - Deloitte</a> <span class="src-name">Deloitte Health Insights</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMilgFBVV95cUxNTkpIdmF0cWZzRXY4eFVsUWpUUXg4cTBrcV9pNmdPTW14TUpxbld4RnZxOTNhMEpRWEk3SVhqOG9MMzZuNERfaFhwSVNndnh5NTR3RDBqaE1wQ3FzZnVOYm5ON2FTVGtwN0Q1RlpEQjVwUUNWcjhneEphZ3BOM0RsTDM2ckY2U3Jkd2ZlWFJER0xuZ2pzNkE?oc=5">Artificial Intelligence. Original Advantage. - Deloitte</a> <span class="src-name">Deloitte Health Insights</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi9AFBVV95cUxQeXhBLWNjaXh2S0ZtaE9WMnphVUw3WDJQc25hdVlwS1Q3b3h5a1BUYWhXYVU2R1dXazJteWQwMmRueUE1M2VEQ3RMNVZRRGpSaXJLUzcyVi1oMHM5b1NISkd6Yl9jNzFtSWtDWEpGbzdQalpYSDdPRlVHYjRyelJKdGNJZjRqWkZrcW1lTG8tWnBWb2V4MzFpUXExQUtsNGNoUkVmaVZyV3lVTkhPLVpfY0Y3LVlra3JEYnd3bnNWRmRDRjRXQjdLMmNWRUtUT3liSmdvYUNwZ1BmSlNHbnFMc0VmR215YWlXTlNzWWlMMV9yU0VP?oc=5">Why AI Agents Need Personality, Not Perfection - Forbes</a> <span class="src-name">Forbes Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMitwFBVV95cUxONHZINDMyMGp3M3g1V2g1RURoWnRVYmZCS3lMcU9RV2toTV9qYkwwc0x6WlRDcnkzemRtbUVsWkhUVEpsam1zcXFyMFJuQXM1QWdJV2JxNk5BY1p3MHlVekVobkd4WkJ0MFVSNktndnJER2lwOXBJaDhxaHVwTzNuUXAycG83Q1YzaURaWWNYR3FFZ3NYMXlWbXFDWnpXa2VWNUpCZ1A5WDkxMEJYa3dQUGdWWG92ZFk?oc=5">The AI Threat To Crypto Is Here, And It's Not Breaking Codes - Forbes</a> <span class="src-name">Forbes Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiywFBVV95cUxPRk5RdEx1ZXBER1RFNTQtaVhOVXZlTy1oX1dSRUw4enczSDJWWkFpUkMxN1Y2eEpkdkZkNkJwZVVNX0E0Z0p2aWhFNDFnMm13Qk1yZXNsdEtoeEZRN1VnTDBzRWdIem9vd0dQdXBwcERSdGxXUE9iOE94bTJqOW9iaV9tNmoydmpXbTZXWkVPRlViREsybFNxZmFRSVFZejRTeEJxM1J2cnFVUkNhYTZfM2xvclZBdmRWVXpDMUpQNXhMbWxXT0xNazNFMA?oc=5">As AI Does More, Clients Should Expect More From Financial Advisors - Forbes</a> <span class="src-name">Forbes Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiswFBVV95cUxQT3RKazRTWlNQQk1kUnhxQi1fcGxwQkFsc3BtSDlCMVBlMGxleS0zeWlDd21xUTdmX3o2T1Z6aVNndFFaamI4Nnhtb2t6YkNuRGhRRkxpN21SNWN5TS12LXZHVE41UGFRT0F5ejJ3cmhSR25qRThyZlJSTE1DMUxoVHlMR05xaEZVQnhaU1JUUzUzOTFRUDhpOWhpZkRmWUd5bUFRdUwtQjhCSk9qbHAxTi16VQ?oc=5">AI In Manufacturing: Five Levels Of Adoption And Three Barriers - Forbes</a> <span class="src-name">Forbes Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxONWljcXhZLVVqTnhrVXBFcHJLNktJV0hzUFdNS0FudkVxR1g5cS1FVVZfTFRPemx3dGRyNUxVS29KMGw3S1VkLUczV01Dc2pDV29JdExtSXV6ZjF6OEtPcUNBVExUcXN4VUVwY19tbXdrNGMxY0ZQejJxbkNHaGpNNXFuNzlPaXE3NXpQYkN4Y28xZHNzZ08zUmlUXzVDb2Y1NHV0R2NyZFBGYjhMRERUZzk4NUYwRVBUbk9GNkNR?oc=5">How AI-Written Emails Can Undermine Trust At Work - Forbes</a> <span class="src-name">Forbes Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi2AFBVV95cUxNRjBYMVAtN3kxeU45U1dacTZsOU5VR3ROalRsWXozd2VsWjZ1M0t1Sk1SOWdGR2xDZE9oSUdNTU5qZV8tNm9XaFJnM2F3Y2s0blhlYnlxTWNlTi15UEJPTWxaSnd0TnlXV2Y4cXV1QUtSRXdMb1RfVzBtUFRIb2tBR3J0ZzNWTGhwbHBVdXBzVU5xYWVoWjRsMUZVVDgxWUZsRi1NNTNhcU55RmdUQkJOcHl0U3FQYVlMRnYzN0JJaGViWHRvNUtoNWl5YjlzemFYbVdndjV1a24?oc=5">Public Or Sovereign AI? Deciding The Direction A Business Should Take - Forbes</a> <span class="src-name">Forbes Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMirwFBVV95cUxNVWkyRlNZLW04azdiOW1wbG5LYVRETG1VUkFwbTB3aXV2dE5GVExQQkJVdXJjZTZ6aFU5WnpLbDgxUEswU09jNXJOM3RMRmRLeHZCWTV2b1QwMU9XU0dZM1M5NmdTQTNETks0YzJSSmI0S2U0VjdQTU9kam40VnFCMWZQYXI0OHlKYUF5aFhJSEpNV2s4QXJiM0lsbGdiSmxnS2FQX3pLV3RqSTlJRTA4?oc=5">Don’t Delegate Your Thinking To AI, Keep A Sharp Mind - Forbes</a> <span class="src-name">Forbes Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiugFBVV95cUxOd0tBWVBZVU5Cc2Rxam5lN3dhQXh3S2dOay1PWE9XWEE0c05MejI3M3RMR0N2ZFZHU0t5d1NuUV95MWZaREJiQVJQNmxXOGhfbmRZemwzTHlKWC1NbTNfYlJrRmFyVXJ2TUNqRlF1a19vdHZUVllERkVRMkM5R0hGd0R5c0RpS24zV0lqUTRCNHQ5NFZibEQwUnUxUDE2dTE3Y01DdHFRZGNQNU9qWEEtNHVhbENaLTFpZnc?oc=5">AI Customer Service: Who Carries The Burden Of Being Understood? - Forbes</a> <span class="src-name">Forbes Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiywFBVV95cUxONFIzLTE3SHoyVHJWeVBXT19MWXNhYXNVaF92cmo1aldKdUJLMXN0Q2wzZVp4TUdoWGRzWGYzakd3U295ejVDeVAzYmRWcThTUUV6NlpYS2pJRGhtSjR4TFVvZVJack9OWXpNZ2l1OUFiV1Q5WDExeTJkTGZnMy1iNUJacE5DUF9WZ1doNGQ2ZWxPdDNEemN1TnpqNXJBTDZRWTJOOWoybVBPZTNUcG5YSnV4endySlFzLUpBcmdseWJkRC1YSTVRbVVuVQ?oc=5">How AI Has Changed The Build-Versus-Buy Math For Mid-Market Companies - Forbes</a> <span class="src-name">Forbes Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxOYzEwdms0d25tLWRMTlVQSGhnaEdDLVJBeS10czE2TFQ5eEpjczh2aV9VWXBxblpmbjhZMk84OEc1emNRMTZneXJabjVnZ2FBak9JQ0lMcUVWM0s1ZGF4SmpZVFNzMndKWDJJaUdGSzFibk5ZcXEwSHQ2eFVvUl8tQW91ajZiYkxyQkxVSWtGMkNXREp5UGd0SWFn?oc=5">Who Enforces The Budget When AI Agents Spend? - Forbes</a> <span class="src-name">Forbes Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiwAFBVV95cUxOSERJX1JSTFVTX3lWWkJRUkhEZXNzbHhaNTNFLXNGVUZwQUE3NnA3cWZPenBKQ2o2WG1jalFmWVNlTFFrUmlZRmlUQmxJelBVaU9tSHliUFF2bllXSFNKYUgxWFJSZWFZRUNRcWpsdnQ0TGtpWDE3aVplZ1FlVTNiUEVmRV9NOE52czNDRHNOeVRibXkwbTRsczdTaDk3YjJPRDRLc3diMk1zUE43X0xQZWxQa3pPNHBJSE5GMmRucUI?oc=5">Your Move, Tesla: Xpeng Puts Humanoids, Cars, Drones On A Single AI Brain - Forbes</a> <span class="src-name">Forbes Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMivAFBVV95cUxQc0VBOWJiUkQyVFM5OFhsNHJsM2lFZnJjVTNIOWFnNnlnc2l0RzBERVdWbzdBOG14RnhvaTh3WGJOcXhxSDlucm9ZR19mNTJfcTVYLXVmbmx0eEpWeEc1UGx5Mm1vM3NReXNoSFc1ZWNoWVptZ1pWSkg3aUNfWGhhaU5xcVRoU2traE1XSlU3SnI4RmhoSFZocE1KZm1aZ0hOdXFTa1JLbTNVVU9XNUtmMHlyQmdYWUZHdFpBNg?oc=5">Holiday Cyber Risks: Protecting Identities From AI Attacks And Fraud - Forbes</a> <span class="src-name">Forbes Healthcare</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMisgFBVV95cUxPYTJqMlNISVgtbWt5c0ZaVklKdl92UWR5NnhZTUo1R0RidEI3WmVMTi1KN1dRZ1ZybG5USVVmYmtBTDE1NHJMMGJlSi04clF6RTZBRjVpZldTLVV1RERydGQ1cU9GQXZ2R0tLZzBEU2FQSjdSa19mYmQwRDFOXzFibW5YMG5ZRXVZUUNiSmpqNEt1d25yWWFjdWxabDlpZGVsR2JKajFyemhhRnF0Nk1rWTVR?oc=5">Elles font le numérique #41 : Maëlys Solal, Using Artificial Intelligence to Advance Healthcare - inria</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxNakRYVDBud2kzYjhDd1lXdjJyRktBWTAyVFBnZ08xRHhxQnRER1NLWVU0ekxzeWJONWM3bzJKOTZDNW1Wd3BZczVpaVl5Sm9zWFJhd1RESVhUeWVtWU50aUFtS2NCQlh6dGQtZzA4d1FIWklmNzFFbENFWlk3dGhuMjBEVVZYc09xemMxWklYM2Q?oc=5">3 AI Healthcare Stocks To Own In November 2026 - Yahoo Finance</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMilAFBVV95cUxQWnluLVJIOGNWY3J0Zm4yaUV5UTl5aWpOcTdVNUZHNHZRWFRKMFVQaVUwS1d4VU5ta3pjeWc5UGx1cDF3azdaQmlKQzg3dWNtZW05LVlEYlpNcUlWRWFHUFlGUEY0eWlpUzAtWGpsNklrZlJWZUx1UFAxcXhrdnhSNW1id3BHcjlxRUJCMlFsa3lSOGhX?oc=5">How should artificial intelligence be used to shape the future of healthcare education? - University of Leicester</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxQcGRVYnloN2o5enRuSGJpX2lOcFBlUnFyTEVqelZfcnpoTktjRDcySWpsWWw2RHpEbXFCMXdpQ1BwNUF2UjNhdjFObjJMOHdfNFJoSjYwc09kdVd6OXpFcWlfOUhXeDJ3dUlfaTZCTUhfU0MtUl9qTU9lTEpqU21sN2YwRVpnRUgyQkE?oc=5">UW researchers build AI ‘judge’ to grade AI patient summaries - In Business Madison</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi0gFBVV95cUxPTWV3S05nQklfeko0a3hUcmstWkZoVU9LNVNKUGMyZmtscU5Da0tYcThyY05NTGRYYXU1YzhpR2ZWeEhoamhXVDQzWFFlYkRNa00wbm84S0xWTkpVbndfeVhKX0NWN1hQSTBVWjJTUUE2NFVYVjVNQ05vT183MU9EenEtZXZUek53bjZJQmdWTEFLWlN5VkwyejdIdy1QdDdwUjJVY0p0OUxWTUFXRUhrc2J4TW5ybFp6M0l2N0NKZFJCdzdYWklRMDBJcEZBdjhZOWc?oc=5">Artificial intelligence and authentic infuriation: The growing healthcare divide - Independent Australia</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE80ekdfUDFkSFd6azRmWHN4ekk4cFNlSEdIRF9LQmFzLW1Bb3pfeHYzODFqTXZ0TkE2NFZzYUV0TzlGTms5VjlYYUhXWGhrMUJUOTk5S3FHamdBQQ?oc=5">20+ Healthcare AI Use Cases with Examples - AIMultiple</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi3gFBVV95cUxOVWVMUVVnNnFpTkI0SGhpTm9qUDRJWTJja196U1BKbWNsaUNDbkJyZDJwUWxJbVp2cHk5TDJHY24wV0hsTXp2YjN2V25yXzlVUV9kM295Y09sMWp0dDItTkh5MVZ1d3NWMGFmcWxpNXR1SDR1ZEx1TTNUN3p2aEtJVVc4blNGQ1FrNzhqaTcyRWpiRUp1ZEpVVXRkQmhudGRXVVVBWVg1ZjZVQ0N2OVVZTEI3WmFVWmZsRUlVMk4xQXg0bWxXTHl6WG0wX0xCSlFwYmoycmtpeEpmTUVNeGc?oc=5">Venture capitalist John Doerr says AI company, named for his late brother, could help fix primary care - The Boston Globe</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi3gFBVV95cUxNSkd6NFpjWHk1UW4weHNIWVloS1lGaktjWW9UUjZOMlR0TEhGX1VxNzVLR3p5Ql8wbzBSTDgwbGFBQ3huRE9zMHdMZWpBZG1nZXpDTTB6c1VUdWZVODlpRGY4a0tpUkkybFJmSTJYWVJtUG5oYzFXRDRUUDViRlRMV2tsbmtzZVU0dElOLUxkQmtnU0x6SllOaEU0YW9KUHZiSFdMSnZxUFpoVGRWdUdmeUt6TnItMTZLTmR4VUZELU1PeURFVENwZHVQcEM4ZnVaY2t6WU02b1FJbjE5MWc?oc=5">Arrowfly Announces AI for Healthcare, a New Executive Event Focused on Measurable Outcomes - PR Newswire</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPTmxOdU1faDV4UlhMUldSdDVmQnEtR24yRjF2MUFBMkV5d3dPMHFVbUFIQ2F2MXlOVGNTMTBjV21ja2ZRRlY4c1R0Zm1CcENFSnNLRkgzN3p0TzRLeGU5cXRtbEl0WWtqRGlSY3ctak4ya1dNRDdreW5GeGNBM0puR0JCbjNXeHVmanZyMWRn?oc=5">Conversational AI in Healthcare Market Size, Share [2034] - Fortune Business Insights</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMizAFBVV95cUxPa00tM09ndkdUN2pMZGJpdWpXU1NCdDhXVURHYjhmV3RUeWVqVGUxc2hvZFFSNG4tQjN0RGN0U096RXBHOTBSOEd4MXBJYktUZERTNGNUTmZHU0pxQUNOelByaDJiSUZEeTd0c19EaFdON2ZyTU5aMmxkdXoxZ293NzQ0WWpnZndFNzNUNUZCVXVza3RXT0d5WHlUajdkS3RESEZUYmJGeDhxZzBudk12S1pXTFE3amVZVHhTdG1QNF9rNV9ZOWRHa1I4bEk?oc=5">Google Cloud Joins Other Tech Giants in Tailoring AI for Healthcare - American Hospital Association</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxNVENCMmlDZkRHYjhYQlFTTkpIcjVxQ1VfMFBQOFUyZjlIUlc4THNnQ29CcHlKODFHcndvRUNHeDFYZktyWV91ZjFCLVlvQlIzcTl3T3ZKdk5MUWttVzJaX3hfeWx1WUJxNzdUQnNwZHYyVFpQTkFCQ3BqME5LaGR1NzZnb2E4ZzcxdVE?oc=5">OpenAI's GPT-6.2 hits 10.9% wet-lab rate on new minibinders - AI Weekly</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMijwFBVV95cUxQTFU4QWJGOFB1b3RjaU9iSklpcUhheHZLaXdKRkFfbTFVRXU2ZUFWeHd3aWdMMjVvNFBLaVlyOU1FRF9KYWphYjR1dURSNGF1aF96TG9HZU96aTNfQTNpcVh2U25CdW0yV2RqaEhRMFlRRFNHd1dZUDlQVXd4emYwRW4ySXVJMktjTkZ4TEdBZw?oc=5">OpenAI Begins Limited Customer Trials of Alpha Private Inference - Unite.AI</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxOR1MtWG1YcHFsMXhXREJYY0dYXy1aaXdLZFJSR1NwZzQxeF9fZHIyMzBXS0pFWEVmMjBCQVpRN1RBbW5DZ3VKcWZ0TmZ1YU9jbkJFYUdXT2F1TlBOcDloMVViUkp4b0JkZTZPSUNqbGQ1b1FzWm1od1BONGpub3pMb0Jmdmc?oc=5">OpenAI Launches Shirudo to Protect Running Linux Systems - Unite.AI</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMijwFBVV95cUxPTlFYaTBsWEFjdlIwMXlwQ1B4QzJiV1Z0TFFOajhUWTFKUm10WFN2eFZCZ2o0bmFkcDJjd0NaNVF6RndubTY4T21SMEVvX3I5c1lPb2Y4dkZwb1pTRTAyRldjbmJfUTJadFdVZ3J1S09PdEJzdi1Nd3ZNaWd6VVU2OUluVXk5c1hkOFB6TG9WWQ?oc=5">Anthropic and OpenAI Staff Question Releasing Advanced AI Models - Unite.AI</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxNWWlWX2dRS1NXdEd4M3hEVlpJZW40bU5VZ3BxZk44VlVrNXFxd3VVMU5FUm10RmZGQmpDRXV3bTNOR3hZay1BdG9UZkU5SW9iRUZVYVZvWDBzcko5dzdzVzNVekdKSjktek1oa0p3Y2hhU29Gd1Itc1BwSFNJYkJGMVdn?oc=5">Anthropic is expanding its Zurich office to tap AI talent and healthcare ties - Quartz</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi8gFBVV95cUxNYkt1bHNPMUZzdkwwY1Vfd3dfNkpTTFlaRUNqRVU4RzVIcV9lakloZGYwVVlCN0xyNHFaNTlMRUVBQ3JUZ1RFckZmZGo0NUtDa1pBc2lEQm9pMGRpWC1EMUV2Skc1Vk5SZDM3WmlNOUtrYlpNbWNUYkZJdDkyN1l1TG54alotUm9jV3A1QzlJS2hUNEdybnYxaFRMa29MV29DdHNudU9sV1V4TmVtNGl2c2dSNFJaS2kzVFBoVmNPV09DeFhOc1RzU3FWa3JySXZ2WndIQUNQdzNsWnlfaU5oSzl4bXlNUkUtT0FlMndGU3hCZw?oc=5">Anthropic Reportedly Expands Zurich Operations To Tap AI Talent — ANT Stock On Track To Open Below $80 - TradingView</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMitAFBVV95cUxNNnVCdzZXRGhuLUY1OC1PRUx1RmtCaEhkUW5tZEZNZjlPZzlBZmJyQU9oZWVjaUhEaDluOG9yNFBKemlGQlVpTEU5X2JUbGotekRVS19yT09mZjhSOHVqcEx3MHpHRHZfYUZoTy1MS0JzVGczZjU5OWlnWUtITjhMaHFDVVNRRmMwWEVBcUN0ZUllVHd0d3FaUGlFQzZ3S2lyeHVvMndzZlphRm43N01jZmZHYUE?oc=5">Anthropic Expands in Zurich to Tap City’s AI Talent Pool - Bloomberg.com</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMilgFBVV95cUxNdGU1TTVERW90dUNDNVlSV3BPYlpvdWY4QkY3LThITDRvSVU2eUFaUjEwOC1semxjTHU5WVZsazNjd0poTE9XMXd4VEM1aDhOWngyWWVaUHJ5YWJNd3lVMlpPM09TT05KYlpsczlsbjlMbnM4ckRDZk1iUTZ6VkNqdXJKd2U4aXZ2Q2lTU01JcG9ia3l1QVE?oc=5">Anthropic Launches Zero-Retention Enterprise Frontier Safeguards Beta - Unite.AI</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMijwFBVV95cUxNaV9KUmt3VkhoRDlRNkJObDRGSWN5X1hhZnVYNFlfOHBfelEza2dHc3Y1OXFWaXZabnFSOFgtclVra0VINkkwbExKMlBwTkdHOFF1a2tPaVZBWHZ3cUYwR3QxREJpOHFxcTd0X3dGTEY3Nkd3ZTRSVmtBTm5Mam4ydzRPT1g5MkgyRWRPb21hdw?oc=5">Anthropic shares plunge as AI trade wobbles - Semafor</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE9rTGMzaXowU0tRZEcwZHhBMTdiNXV3SUl0TVJVMFBjdHRPQy1zeGpWaWtTazNtdHdGbFRPMHpnUDdCOVgwY1diU2M5WU9feWlUZVlvSmFCT1ktQl9XemVR?oc=5">Predictive uncertainty representations in clinical AI shape physicians’ advice uptake, accuracy, and trust - Nature</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMijAFBVV95cUxPSVJoUGxYU2U3SUs4SVlPSkF4NXBySXptMzBwUTJiVlNrM0x3YlItekU3WkJjNEFSSExlWFpzWVE4MFdfTVZYbE1SdHZRcm5waFVRUmNXVXNtUzFSMmNQbHItYlFMeXlMUktZWm9VbHFadVRHNmtlOGlTMGwySExtWW92bG9BWWtaRHB1cg?oc=5">AI Visibility Index: Consumer Health Leaders and Movers - eMarketer</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMifkFVX3lxTFBfQnZwRzUwWGhoU0k0cWdtLWo5eHBJT21VOGhxRE5iLUxvX1dlMllJUm5oRTRhOUpxNWhkN0xJcmVCZnNpeXphc3MtbjQ0Ynd1bXpzdkthOGxBODZLVm5ZcENMaUxuWGc3Zzh3Mi1jTF9WTlhBMF9kM1RUMkxkZw?oc=5">Doctor Visits Leave Blind Spots. AI Is Filling Them In. - Newsweek</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMizwFBVV95cUxNSWpaelJNU1c1QmVZOEx4RjJEUFVtaWtiSmRCTV9DSllaT29KMXlGWVhGTmxqZ0lpdk1Cd190a0JCN2JDWnAzNzZ5dDcxZ00yQzA4RlpBR2ZMT3p0LWhXX182RjQ2X2h1MVlKS1lxaW95dXhQazdiZzFiZ3YtSXFQZEZ1UnVScGktWkMzQ1d2VUJpd3FXcXlUaFFFLWhPVTVlVERqYy1aN1VtREZRWl9wUjVfYUpCczVxWWFPaDcxVkg0S2JGVnJpUU9IOUJkNWPSAdQBQVVfeXFMT0l5V2dIbUlwMjlDTEVsTGtQTUJyUEZjWHVuUGNjbklxbmE0MllXaFBRcTd1V25mQkRiVy1BTlJ2SlQwUy1PLWNuS2dmZ3h0Mnl3dkxwRXFnSmVTclBNUmFUYjd0R1QtNzZNV041MUluTDZoVEZzZ1dHZGd6enV1M0hjbzdUUnVGZXdqVzIzTW15cERyblc4NzNyNDk2cUNObmYzUWxUSGs3djJyWmRfZ1BTeXNSZllObUtxR2RlbG5DVUF6Tjh3OHFFR3ZVRnFWZVRyd2c?oc=5">Remidio launches Systemic Health AI to screen for heart & kidney risk indicators from retinal images - ThePrint</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiowFBVV95cUxQUXZKVGQ3QXRLOTlLN0FmdmlER19KSDdQQmdIVWhCV3AtaGdUN2ZHWlVUVTJzbHhocFFQdjVEOHRkTmJjNHpUM1NxVzRxN044UjBsYjh5NmctZ0liR1M5MlJCZDJnbG1IdzBRazZ1QVVLb0tXREx6ZGdZY002SnQ2NFhSQ3pyS2NYSkFlOVdIZ3RmMkR5bGRLcmRNTUdzZDdpcThr?oc=5">xAI founding members launch Epochal, an AI startup built to predict future events - MLQ.ai</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMixAFBVV95cUxOMEk2RG8xODhmTGkzZ3NqVVdBWmVRZi0tZTJ6ZVd0UzVSQ3NTSUhwZ2V1alhPbmxSSkJTaWxLbm5XZnE2c3NTdUJKMzlEV0RMMEdpeklLUk5ZbzUxWlNrLWx5SmVEdnRNOTNOYkhJSEJQS2phNmJpREc4emU1WnZjdUlNQnRqdGVWMHFKaGVSVEdNMDBHQlNPWGM1b2xHUmxydFM2c2lUNDRIVUx3ZlF1V3kxYXdlbVFGQUJYd3NHUzhubmVM?oc=5">Epic Games will bet on artificial intelligence when transferring projects to Unreal Engine 6 - GameGPU</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMitAFBVV95cUxQQi1EX1R1WlQ1WjJscVlRTExlZEdWcWFxZGNyamlnQWVJUkc1cERvVGpzOERIb2RvN3BiekVqb0pBVm5KcFlPQmtuTnkyUGlsbFFqZHFwUll2cllZQW8yZWM3T3VXQ1pib040S1RXTkdMd0FTNVNTY3U1NGZ1bFNtak9WUmZTTk1zLVNtcGpIWk5XZGdIY2Q1OUZuWXZYeXZBeHk4OS1vMzBVM0c0WDhIV3ktd0c?oc=5">Epic Games will abandon blueprints right at the launch of Unreal Engine 6 - Game World Observer</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi2AFBVV95cUxPa0NUc0xrVmU5ZFpaYTZWQm15MFBUcXRBdzRJeUFlZFJCQVJZSVR0Qmk3QUZGa2w3bWlNYWlpSUZ0SWFSbDdrYjR5RHdEZmpSU1lMUFRGRXJoVnppYU9JcjYxMkFvQW9JbEc3Ql83bHJaWTNDTlUyRjZBZWV5MzU3S1p3ZFRtWFRUbHNKUWxLQ0RpOXNvWldzRlc4ZWNWQjktbXEtOTF0NXpWQkd2TTB4UXNkXzVsbUtIWk9KVTRINFVabzBBREtXWm9uenpLVUVtSHdEZGpyV1A?oc=5">Epic CEO Tim Sweeney calls Claude 'garbage' after it accuses him of trying to train another AI - TweakTown</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE55ZkZzQ1Jpc2hmU2NEZVFkRDJiaUxKT0lMVVpwMVJpd3kxQ2JpMGFXdVZMM29vbTVyT1ZiWmZod2hUUlJzdkdETGJISjFRcDAx?oc=5">Los Angeles County seeks $563 million Epic EHR overhaul to replace Oracle Cerner - DOTmed</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxNVDB6eFlPc09UTzNUVGdsbFdsTlo0QXBpNE1WTG1oMG1Wd2tIWmdIQkYtVmV2ODlhbGhvR083T185RTM1ZGw2QmwzX2ZUNE9NLW1penRhMTkxOFJ0VlVpSEFvSjA5MDdKU3JGQWhHcV8tS01OR0UwMnhRaTNTUXJtQVRZU0RaTVdSU2JEQnJ1QzlQcDJoLVM4RERR?oc=5">The value-based care payer paradox won’t go away - Becker's Hospital Review</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi-AFBVV95cUxPeXZUUjNJMUhkRDVXQnRFTmNOXzllalVtSC10RGVzUXl3OC1TTklOVkt4LXAtNUV3U2pmeDRIRnplOEhpYVFEdFU2d3QtOUZHaVF6cnJhd1JmNzFxdW5FcDk5TlhUN3paclFqVG5Qc3dMYk8yNXBvRW5zVUQ3TmZpdW81bmRHMkxyS25XRy1GRUdRVDVkbkxVcVNPZC1IMGlmMXFOSGprMER5dTFwd2FwQlFCNDRqQ1NRYW9XUmVsQTlKYzBWTm5Ed1JJZUtPWTczYmV5LTI4MFVhRnV4ajBSU2tWb2pFb1ZyVWNpaExEQk1oWlgxTzhaVA?oc=5">AdventHealth, Intermountain plan to grow their JV | Optum sells NY practices | BJC Health moves to add 493-bed hospital - Becker's Hospital Review</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMizAFBVV95cUxQTmpzWmRuRW05ZUhxM1pIWGVGakdRcDRyNkpOV1J6Z2U5bUN0NGFzb2ZoclpUYklzVkJoUW8yVEFaTHFwTFhPVkg3bjYxUDFKYXFzTlZvanZxeEFfaVdfcFhtM2lRM1VDWlVhOUdFbXdBejhVMFZSRkhvMXY4UjR1enVXakUxUXNqUmpJc2plamVBbTM5UW5leVgwNDVRRks0WmZ2YnNCQWJZUnhBaHZJdzdSUDgwZUFnLUdKdWo5bHRkRURmbThIcy1Yekw?oc=5">New Survey Finds That 79% Of Consumers Believe AI Can Improve Healthcare Experiences - Forbes</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiuAFBVV95cUxOY0NBdlN3U1lBblFxZVZxMkwydHFHYk9BRlpsSGRWNGp0NnYyUFAtZjNmVTI5bVFDWi01cjQ3alFqb3Y4NFZfMDE0YUNId1YwVURBbDQ0dmpmekIyZmhJSXdGZmgwRmF2WkxINjh5TjI5ZWl6ODZGMTE3d0hpN3AxczdualJZekp3YnM1ZHVzaUkyUHQ4ZWNNRTRXSjhCUVRhMHNaYXYxaXRvR2d5RTRKR3M4ZHctaFNR?oc=5">UnitedHealthcare’s Commitment To Easing Prior Authorization - Forbes</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiygFBVV95cUxOb1FLMkJzck1SU2ZyN2Z0MkZBZURHdGt4THpIM2lidHNIYmVQVDMtT3dyaUdTeEU5bnlhMktCSDZ1elFsbUtZanNaZ1I2UGdHRWlDNEpES3FubjRiREdTZGFMTWZkTW9kSVBTNnRSZVVkRXhwdTQ3TmgxVDFBZnJQM3hDVWExc0NVSE5BVUVNSVdSWnd3MUNtS2diMmlVcTZUWUVTcVgzakI2NjVDR05BZUtWRTcyWkhURElMNS1MRkdqLU0yUDhCUERn?oc=5">Lilly Endowment Grants Almost $300 Million To 35 Colleges For AI Initiative - Forbes</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMilwFBVV95cUxPUjk2U3lOOEwyQ2RQZG95S2F6VFhrUHBKZFJrbGUyUl9qTWpaeUUwQTBpMWtucTY5dTF5Y2dna0F0ekJYanZxM1l5ZmZKUV85enh5UFFQdng2QURMQTJ5TC1pTTlqRUgxMG5YcTRBUnQ2RG5jRHN3cjBBd2h2QzAwMV9CQ0I2c3F5SmFQTUJQWmo5QlJ0dEVj?oc=5">Your AI Test Data Is Too Clean - Forbes</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE5VWXFrWng5eWFIYy12OTJRWmVKUlEtN3lPWVdIaERHbzhzcENJeUNwNDV2aHlZejl5NHVHWWhmQ1h5RGxoYm5NZWdSejMzWEhJVjJlekNSdlVMM0d4X05sdVdFN2tHbFFVd1B3NHM2dmRDYXNfb2c?oc=5">5 Types Of LLM Training Work - Forbes</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMioAFBVV95cUxQNHEybjhsaWVnaFEzZEJxWGpNV1R2MElJc21qUkVMS1BjZDlPQ09fNlFzMU5TUnFnVlZTaXAxeXZWWm1xUHdYaDVYVTZVNWFrWWZDZ2d1YTlYYzZzZldqNWN6MzZWNFZtNzJNYS00WGxXeDI2dUI3ZVJ2cllaMEZJTVBlWXRXMVVYQ0hxNF9yLWtGSnFVdGZrNWFKQ2VFV1FM?oc=5">How To Get The AI Voice Local Language Right - Forbes</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMinAFBVV95cUxNR2FkN3E2QWdUZlE1dXFVbDZoOGlFdWg2aG1lYWhtRXRrem5kalNOdmdWQWF4eEVlak82dVdxR1piU09FOVhlVDlaWVR3Y1laOGsyVEo2Q2Uxdi1sUThqYjBfTEV2NUFCRTJzdU80cXdRZ2FwZ0tXdG9GeHdad0hTbzE3N0dkbXVMMjl1SWF4Ni1sTEJHMTU5QmNIRmU?oc=5">Safeguarding public trust in the era of AI surveillance - Guidehouse</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMivAFBVV95cUxOcy1SQ01Xek9EWXB0M2JIbnc2aGQ2QmdOM2Y3NXBYMEZ5UmtiMFRicExWNWQzVzQwQkhObVBNY3pYTjdtcTNRelR5Z3dyRmNMSHlBcC1Gb3RYUDF3ZElPU2pHRkRHdzFTclZIYy1sOFBlUDlObXM2cGdaWmZZVXUwaEFTdXRsYzlVM3pRNThwWnpPb2pqS0txMGM5VUc4OGNSZkVaOWZ6OFRKcVJUZG5lX0JQOWdRa3dmUFpWRg?oc=5">Guidehouse continues budget tracking tool award challenge - Washington Technology</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi8wFBVV95cUxQWWgzY3hId2RBSXJ5RjVGTThMRVdFcTRxYURic1U2Z2R6el9QaGs1YkFBR05xclZtbU5CdjQzSDQ0RXJUcjk3NW1mRDg5cDk1UlItMHNYdEFyUlJuMVA2OUNrdUdyNFQtY3lpcHA1TTc5TlFKN1lGRC1VMzZGcGtJOXhvLVlVUXBkV0hxR3BuM1VqWFVBM2hBMTVrTXBDazc4SmxfSm9EMG53eDJ0eTlGajNSNjJNbkRvZGRYQ2RwZW5TYkhHUnBjdGdYZkY0VnVLTVItM2g3eW9OODZVT0t1S0VzelNHYlNNaXBhbW5mYmF3QjQ?oc=5">AI, healthcare, fintech & Queensland: inside Australia’s tech growth - The Australian</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxQeW9nSEhWT1dQdXZJMi14ZEpNTGZTV01jSFNBY1VuaERhSkFoYUNjSF9YUU1wV1hxejNNNjNIS3I5MWVKWTktTWpHX3dLX01INVF6MUpNQnRYRXp5cWQzZEF0bGV1NnFkbXFqeWRKR3UxSS1Tc0g4MVBpUmVNRDAzNHRMc0c?oc=5">Deloitte Suspended From Western Australian Government Contracts Over AI Report Errors - https://www.big4news.com/</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMinwFBVV95cUxQaXp0TWl0d3RkQXFfQmM0UTFRUG5Kbmxjbjg5cEFYakZjVFRPU3dSNW5sTnZNUVNrb3FGS3pfVWZQMWRhVWpDTXBEeDd4XzdvMTBhMkI2dEY1Vmpzc3JYaDdVWVRzRkNfRkFsTmt6VS1Ock1xc2RWa2w5T2V6UVltSXM0V2RQcmhDcjdkZThJdFlXSnYxaHJOVGZPNUNURk0?oc=5">Katie Lepri Appointed VP of Commercial Growth and Sales Operations at Deloitte - https://hrtoday.in/</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiowFBVV95cUxNTnVsYk52WTlzdVQ0bXlwcG8tY2doOU5RektlclZNYW40NUxibHBwRHdvZWxfeW11MVRaWUVjZmRpeHZnUW04enJjSTVVYkFzNnN2MnB0X05mVmJJc2huME81ek1IQ2lBcVdkVXVDZG10b2FqVHRNRHlIS0ZiaVhoekZ1bmxWcmJPbjRjSGtLYU1yckQwUklkN1ZUTGx2RjFueU53?oc=5">How to reach insurance customers at the point of need - Deloitte</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiiwFBVV95cUxPTmhrbjRGNURlY3dvSGhyekNxU2hnZW1DY3FKNk1VTUphMzIyQllVNjNjUTFiR2h2X3BUejJqdVJEWGxZRGNxQnFEVXpOYy1OMm5sbEVIWmtKMnE4Y1FBelAySWVmN2lSTUEzNzlfQTNuMGloQTR6YnhrZEMtZi1Lb3dnVmQxRWNFVERN?oc=5">Beyond compliance: Turning risk management into a strategic asset - Deloitte</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiiwFBVV95cUxPbjd6SDZjd3haV09GSl9uVHpnbFIxOFNoNDA5LWxPZ2twTXZDYnU3UV9xdDF1TktYRUp4R21EY21ndjlfa2hwVFlVYzlzaWFIMjZwYTUtNzFDVjJMTVk2bGVrWldVeW1RMmxnelRPREs5VWVSclVwanFFR3JLOUEtbGhDcTltYTFwekpR?oc=5">The Early Scale: McKinsey sees opportunity in deploying physical AI - MarketScale</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiswFBVV95cUxPd0tQcVJRenBXbVBjbXhHUzh6RlZEb29Xd1lYY1F2NjJFbGlwUmFvcnctYWVHWTB2RTVyQzlTMmNJUXRSLWlqbzJyT29OMW5zWnhnOFFna1diVkJ4MGFsUGtjbDRMZUlHN3Y5ZTY1S05Ldlo1NUZPNDIwcDlpd2dPRngwRjJXc3hOTEFZNFdHc3ZnTGxXZlZvRHRQcmVTMnhudnlienNRdUh2ZXllQ2ZXazBmYw?oc=5">AI will create more jobs, people just need to re-skill: Diego Castresana - https://internationalfinance.com/</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMihAJBVV95cUxNalpVQ0QyU2s3US1KWkJaNkl4YlBGeThZWk5nSlY2ckltd2tLc0EtZmFwX05VZEt3NDFsNWFvamVFMldYc0ZDZ3RWYzdRZWN1TEZQSU9WWHJwMEszS1FNdHNTNHZkOERIRDFGSFYwcmRWcmxQYU52eXVSMEN1dE4tdU11bW4tUjhwZWJBS0xiNWxLeUI4YnhnWlhORGRXanJZN2NYUmlYb09lTWhfOXRKZUxnMWxUSUZwcXVtdWtPRW5QUFE1d0FaUkF2VG8xeXNuUWlkbUdyaVpzbzk1QVhyY2pUOFFQWjNFeHhOX1cxaGowYUZGWVluc0xsTVFmbUF5Zmc4YtIBigJBVV95cUxNSnRWNmNnMFRrZ0ppbnBYTmIyUmlSTWN0UHZxVXByeEhKeUZiUGJ5NW91Q0hzNEEzNEQ4WlQ3dmdsSFZyT2ZsYkRQMF9nTHRBNXhZNVpVdzYycWktWWNGcHFpWnhqLTFBaWdOYVlkWWlKQlgxUWljaVhiZEM4Y3NiZkZEUmRtN2c0cEFkazVEZ1FPOFg1WHc0eU5lSkxKUTFWcmtXMDVpOHBNLWJGYzJtLWJkbkN0U2NIUEdBeElqSnJiQW5hUHhPZjhIck1lOS1nX1FEVjZPTVJESkNodDNpel9Nd1oycUZISDB2RGVUNk1XcjdNOW1kcGdnUldJVXpDZzdicFp0QzZhdw?oc=5">AI fails to deliver significant earnings gains for most banks despite productivity boost: McKinsey - ETLegalWorld</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi3wFBVV95cUxNRS1ENHJkSzZLWTFONjhuQ21GQjg3dF9nX3otVDBIeUU4WS0tNU9oUHRrU01LR0x0TDRURkIzZEY4NC0tZnR2RF94dC1DYnBHZ040SHBUWUR3T01SLXNoLWx5eVNVei0yS0xyUzJBU05XSzNqYXZoVnRaZ0JMdko1RWpSTmY0SURQeldHU0Z2MDYxcDlEbFdBdGxnaE9CQ1JZR0w4XzM0ZHhZRzE1UW1wdldTYmJ1Z3dGb25DVDYzbnhiOFJkZVRVUlpQV0tSWEFuSVhrY1ZnOXM5eHFmWEFN?oc=5">India Leads Asia-Pacific in Workplace AI Adoption as 96% of Employees Use AI Regularly: BCG - Convergence Now</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE83Tjl2Slh1QjI0M1ExTld1cnVic2FHMGpaOWl3dklMb2NVc3FmWEhrNW1FSzVPRzJsZ3lrajdMMkxvMlNsOXZWWnJtNXd1eTlYa0p4RkhtczRoNjVwX2VDOExaeWlyczg?oc=5">BCG India Stock Prediction 2026: Forecast and Analysis - Univest</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi4wFBVV95cUxNVW5QNGZMTndtbGdiNkRGZk8wdGdKdXlwVFB1SjNrT2dYbVlDajMxMmktWlBzZWV6Z1pXazRpWFRCVFlwTnBIUThaWDdXTEQ3NVpFYWxsQW1kMTNCRTZpaGU4V2xoZHJMaTdDeHVvQ2RYWWpIQzV1WkR0WEtVSVZwXzNUQ1lkS2MzdVFiSnpSSlZYZVpNODM5bmJPZ21TYVNTLWc4YmxkWDlPN2loZWNkanRjNldpelNtcXBuOVdYQ0ZzNFdQd0ZBLUJQNU9lV2xVN2hfRGEwRlFVVTU5NjVrOVNCQQ?oc=5">AI will widen health inequity without guardrails, Eurasia Group director warns - Insurance Business</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMingFBVV95cUxOY2l3ZXdBVnFzV0kxRFpPb0VfVHRzQmpZald5RGtpWGVmbTJld0dZSi03RG81bWhWTlR2eEhnZER2a1MwTFJFYmp6OTZZdVhSY2YyTVRtV3YwanNCTEkwcm5uYWVUZWtGRnEtTXl5TVZkNXdlcnNxWW9ZU1Y1a3JKNzZHTzF3ZTRuODRaTmZMSWliakdCcU5EVXZfNHpvd9IBowFBVV95cUxNR1Mzc09ORVBpeHJfeEJpNjFaRDdhZkRLTks4U1RfUk9nT3ZBeVlxdXRydmtETzg5eHprM1R4LWphTzcyTEU0THd5RE1BbFN3UzJyY0J2MjFvRGxTQkYzM2VWaDV1SXk5a2RkNnpIeUd5SXFYQmk2TE1yaHROOVNkYWRvVDR6OVZGQ0pYaEtJSXR3ZnhCclVTZ0FoNHdjdTZhN3dv?oc=5">Mitel MiCollab Zero-Days Exploited in Suspected AI-Assisted Attacks - SecurityWeek</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiqgFBVV95cUxOeHhkTDEtRmMxVVFxWXNlS0FaQlo4azNMbXpoSFBLeklDTUE3Z2hQb19kbElvdElOYURxVTJnTW9XZ3VZYUtVWHk1bEpjVzMxNzkwVzZaeUdmWHVWaDBTTVNhb2owNVFFc2R0cENKWnY4dVFlTlF0NGZpa0U3UGNfWUdwT1JacllTNEJ6MkpPQ1hxVEhxcHh3QXI1dV9abndPdjVGTGxVUHJjUQ?oc=5">AI agents could decide 50% of holiday spending, Accenture finds - Bizcommunity</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMisgFBVV95cUxPTzFWaGMzZDNNVzA5ODNkWXhqN0xXN2xQRlBHdlZxb0l2WUs4SjBZNF9Ld0owMnNSZVJTdkxuUF81ODBoenBtei1ZN2w1WEM3aDF2T1BQTDB5bjQ3ZU1TWnRwNUVkeVgtaHJWMFA0YWhLM3BLQmNuckRQNXU0dlFRbExzWkkzRUgzLXFWTWhDU291czVILVlqMzRLWWNxSDR5U2swODUydGkzd0FWMlEya09R?oc=5">82% of Indians earn beyond primary jobs, 92% follow wellness routines: Accenture Report - MediaNews4U</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMigwFBVV95cUxPM0hTQ2FrNm1aemx0VVlVU001cWVMUEltRXAzN3FUQ243WlBiMnR0ZDF2NEF1M1gxbjRuLVJCaXdKOGJxS0o3TjNtcG1UMkRMVXBEQUYzOWI1SWVLMWRnOEZraktXcy0xSTNidzd2Rzk4ZHZHN3RKYW5NclFSSFBya2hQTQ?oc=5">Accenture Life Trends 2027: Why People Want Progress in the AI Era, but on Their Own Terms - Indianweb2.com</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMilAFBVV95cUxQdWczZU9uNmpTNDU1S1FFYVdsMkVteVgyeGg3WU12N3hXVmluR3RNSFBIX0NYMUhhX3JsLVpoc0wyd19DYlhxVFFmZjhPQktvNUV3QVFFa3ZxZFc3VnRUV05zR3ZJeksyVHZwTFdvM0x3WXBkdDc1WjEwenE0RjFQVE1sa1EzcXA4UVdPOG0zVkgtYl9i?oc=5">Optum Rx CEO bets people are ready to shop for their prescriptions - Endpoints News</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMivAFBVV95cUxQT0dwNWs1Y0pXQWhNSVBPQ3llb3lBN1hVQUlmVW1yajFvekRpd1I2OXFEZ25sbkF5N2l6dFV3cnNWLWRmUlA1dk5RenNhN0piN01QT1JsUmpDWEl2bnlfVjZiR2FTMTFhbXQ3dVA5MEdsR21UUzFnNW5XcWR6RVlrY2F1elc1MFZWRXoyQnJDYmFJV2NvSWw0UjYtdm90YkVsaFNNMmFXSUVRR1k0d0xfb1FiNUpyclZLWTgteQ?oc=5">Q3 records highest technology services M&A volume in CY2026, with 247 deals: EY Report | EY - India - EY</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi4gFBVV95cUxOUkN5RGZZZUswVnBtZjlfQU5ydUpMejhEWENSTHNsclRXb29ocVJTdlhDNjNfZDFEV0p4bmN1VER1cU1XYXNZTFIwLVBubTdtY0Z6Y2FvYXFyYXJlTTVPd1ZlNUt4X3d3ZnlkTHVndUpUeVd1VmhEUF9rdzNVbXBzQXJCZDZyNzN4MTlXMThjNjhULVU1U3VNcHVabGNjSm5SV0w1QlpfajJ3MDc4WDRHeFRiZVpwQXRxOWZjOE9SdDNlLUhTN091SHRWWEIwaDVXQl9Tc2YxM0dObkY3Q24zTzlR?oc=5">SP Jain Institute of Management and Research, Mumbai wins Quest EY-Parthenon Business Case Competition 2026 - EY</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimAFBVV95cUxQM1pHdlo1cWhzQmxZYjRuZFV2d3JIck5oTVVqcnRCQmlxdWlIZmNDcy1lc3J4WFJDVC1EWkZpbGJhSmpJTHExWGdacVBseFd1Y3BxZlF5UWJKMlhEMy01WWVhYTl1TFJXMVNYUUFfOEhJbVZMNTJBOXBPV3NySjNpSFpoS1cwWlRKUldmM1Vpa2Z1Rm43azQzcA?oc=5">How Agentic AI is transforming the future of procurement - EY</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi0gFBVV95cUxQOGJVRGxqdzZ6Z2dQc213QVg3X2V6dERhQUN5YXhiaUI5bGZBdldUX1FCUFgzY2I3a3FmSW54bDloSEhabUEzWjhzUW1CN0FyejFmR3F3dVoyRlhQelNWNmxadmNuSGs3QmYzRGd2bUl2R2FEekdLd2pvVGtWTjRsMmItZllVLUR1R0hiTW9qaFNpWVdrZHRCek9EVlZsNWRtbF9PWHI1TWxrQktna3c3aXFBOVhva1dfdVlScXotWkNSSVU1ZnV2ckpPZ1hlWWpnOGc?oc=5">Jefferson Chen of Advance Intelligence Group named EY Entrepreneur Of The Year™ 2026 Singapore - EY</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiqgFBVV95cUxOUUY5UERxZ2xPbFhsbGdhNzFnczJxcDFZQlNLXzZBSzBXSmtlVjY1TUNpaThFS21jVk5BamJvY2JfaDNIRHU5NTR5NnJDeUxJaVloMkVXQXpmZ1hVRGN0M19BZ2N6ZTNUeWV3WUE0VURfenRCNHRoOU1lLUNOQzladThvX3lUZnk1SEUxY1VCaHU3QnBpc1FWUVNXSmdsRGJxbk9qYXI4Mm1LQQ?oc=5">Ireland’s medtech sector: what will drive its next phase of growth? - EY</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi0AFBVV95cUxNX3R4MFNsYkxLeFB3ejVtNmItV1hvM2tESHU4N0dGVmo0cmM1Vm9XREFjTDUybVFYSi1aYVJwa29sRmxUX0JzLXhBNjcyTVNUaTJHS1ljbjZ2bXFicUFyRks5SDZwVXpmalFsYlA4SWxtak1MSktva3lvSkg0VEJiVnM1NHNwR3d1YUFoZXBBUFRJSFJHWUR0TkM5Zllabmt6ZFROa2ZFb0hYS1JkNlh5ZmFTMC1FdFhsLUx2RkRjU3AzaVBYUWdPa2Fwc0VGQksw?oc=5">GCCs in industrial products: From cost centers to growth engines - EY</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMidEFVX3lxTFAwSlRXeS1EMTZUc2ptakpURjVaSmN6VzRkSlFNT256MkpUSTM4VF82eU5HaDhTQktfUjJpVnB6Y2JuUnV0RmxyNC1OWGZ6NmJWSGh6TGZISUJtX2RReEtjVTV1dDJoYW92RW5IdFBzZjczV1hP?oc=5">The Epic Athenahealth Alliance? - Health API Guy</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi7wFBVV95cUxNVExTT0xReFctZ3BJeUxGek5KUnEzanJyMy1fa0g1N1N0R2V0QUgwOThrN2tjX000Q1RzbzdQbmFqQ0ZqMmYtNmJBTGxyMkZ2VmcwY0RNekhFM0E4UjFtbmx1Vm1JTFJhTGJFekhsRGpTSzlUMEZJUl8zY3ZEZVpxRUJlc1JFeVRwbE5LaFNScDBLYmdoQmVKWlVuSnJ5T1RiYVB2cVlJNzQ2WjkyTmM5YTFJc2p4VGNHczFxRmJka1lkUFhPVmpSOGVZTndYRzRKbktuemFZbmN4bE83RkEtYmxRdnp3RDN3SDJGeW1UWQ?oc=5">Hubject and Cal EPIC Announce Strategic Partnership to Boost California’s $4 Million EV Charger Test Lab - The Detroit News</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMixgFBVV95cUxOOG9jWFNYYzBUc05EQmtQQ3ZJcGdxcTNvZXBRc1UxWE95SFluUmdCcEZlWGlvd1NQTjZYZncyc2xpS1AyZC1yby1EdWdDNzk4QmZTS3g4MXM4SHJPdkVLZTZjV0VucjdKM2x5dTI3QS1zMHVodkhIbE1jMWRlVU42ZkhqSU5yVWE1V1FsOVdIRWRzeUFnVDVDdXFLeUhGM3F3b3R2UjhVUXNiN2NHN2NFSUEtLUVpNVdnSk5sOS1CSmZLQllobkE?oc=5">Epic's AI MegaJam contest is being dominated by a game made entirely without AI - TweakTown</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMieEFVX3lxTE02UE9HUU10X1JuLXhWU3ExbmFlbWlpTkVvYmFzSG1hTk1Ra1pqckRnNjZLRV9mSEFlbk1oUXk1OWdyUkxJQ2F2QUpzMGo3MjlCSy1ESjFYWG1nWE8wR0xWQnNEWW14X1Y1NDBNUVZwNC1Ka1lLVDRjedIBfkFVX3lxTFBLSFdNTVZGYUczV2pKNWJ1eXpNVWk0MnRrWUFtTG0xQzBRR21paGlLTC13cFlWdzVUUDBuQnRPejhTMkZKWTc0ZHFXelI1cXhHR192Wk9WaWlGU200SEw3djZQT1I5VEFWZVRibFRkZ2dZd0NiM2ZBRi13bm5rQQ?oc=5">Epic Games CEO Tim Sweeney, Who Opposes Store AI Disclosures and Leans Heavily on AI for Unreal Engine 6, Now Calls Claude’s Anti-Distillation “Garbage” - Wccftech</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMigAFBVV95cUxOTGgwTWJydkZXQ0NxRC1DRjdyR0lwWC1PNkFDM1BxTmtDdy0zclZMaTF1MDZGZ25IdXFCbjZvV2FDY3JtMHlFdkRyMWpOLXZTMmYyU0xVTVg4NUYzWVRmTnp5THBBWUZwWmJtQUlTU1F3WlRaZjJXcUpjd3hXSF9rMA?oc=5">VA secretary: EHR was not fully compliant with accessibility law ‘at the time of acquisition’ - FedScoop</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMisgFBVV95cUxNbExVeW1qR2JNeWhlc1daY1FUTWhTVFBiYU92V0toNG1rdXVyZmtwRUlUYjlPUHNfcmJDdWN1N3VpdlJJZW5qMDBGV2YtYkdBTzVkWVZEZnhtalEzUnlCUEVFVVZEVHhMUEJCUzh6VkRWZEtNelkzb1dCdkhuUlh3UDQ5UHZXVU1uV1lBNlVYa0NNN0J6TVpuaGpkRU4tWlhjNDZranpTYkJodEMtWUMxbkFR?oc=5">VA Says It Knew Oracle EHR Was Not Fully Section 508-Compliant at Acquisition - MeriTalk</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMitAJBVV95cUxNeXp4VzA0bHhBdWtfcGxzVE1NdTVBWU9yb2NpVkU5dXJnRmNjeFF3T2ZTMjlVZE9VcExYNldsOHF2Y18xRTVNUWVvRmwzNHo1NGx6WVl1b3Rqc05jX2xlM0tjMXlIYUZZUDNqYnVNX21EaC1VNWpITW9YYTQ5WjJYcC1uMFFONGVNZ1BOLVpZUVhMZ2pqS203LXpxVy1OcW5WZ1E1OVhzNFZjVjBTRW9jRVRtN3htZW5TQkZYWWVFakhtNTBtV0c4SEttc1haSExxejFETTJkS045MDB4a0tlNWYyNXE3Yy1lbDE0NVdpbk5TcjlJX21CTzJoT2h6ekFPbWdLYUwtVmtBeW81R3FzNktqU1N5QW1Gd21lS1ZWYnpoNEJMOHJnLVR1bG11Xy1NZEFIRQ?oc=5">Bonus Features – November 22, 2026 – 95% of providers trust AI in prior auth, 79% of consumers believe AI can improve the overall healthcare experience, plus 29 more stories - Healthcare IT Today</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMikwFBVV95cUxQQnBwaDBNVmNLVW40UXZaRzJRblFHQjVKeFV4WDN3eHlSZmhERDF4U2dFOFIya1ZXWGY3dFJOWUhvZjBRMHQ0ZjZCcXVyTTJCVmExaEZJTHlrV2QtX2N4dGJvczN4cnlQb01QWWwwc0tBQTdyamdEaG0zc05qeUlhVUNXSTVTcnA1RW5IaVdxY240a0E?oc=5">Amazon Decart Acquisition: Reported $7.5B for DOS Tech - shattered.io</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi1wJBVV95cUxPMmNNanBRb0owVFRCc3FrakxPV0pTNUllV2M3QU5heFBPMThPSDRYOWtCS3dvZUFxTWF3dEx3VjJSRDM1Mk1US09vYmFzdEJtTFZiby02Yl9ZQjFXcTZad0xMQk5rUDFXM2JyWWJRc2xZb2VpbXM3dG5oOFBKT09vc2gtUXBGb2RKTGRLcmw0TVIxUjVpblZ1dnM2cEpHVlZFYnBWWXdmd3ZxcmFVNDdqMllGUWxCbWFPMm0zcGFucWlocjV2SFo2eG5xTmthN2J4bWtWTXBVaWxSR096SHphaFBlR0ZUeW04ZDRoak1HZlpIZUdSVXJoQTJIQ2dpUm1jSWdjTXI2aXpzcDRjQlp0c1NwWmZYcEEwcVpZWFNjT3lPR2xIZVhwX213TnNhMDZwMU5RV0NiRHhNN0J0a2RYbmxZOWk5cWxBbXF5UHN6N0d6aWRPbXJ30gHcAkFVX3lxTE00SDBiT0xoSXFtaFdObFNzdDVjZ1NyMHZpc21MNG1zNEdpQnR3emhEd0NDdDMzaFFkYjRrcm83UHdiMktEaUdqak15VXp2MGd6S2JOcmhSM2JaUFkwR3NxVGtla3loZWExLUhaTVdFZmJkWERzbjN4dmJlRFozZ1E3TExncHpTM1V5UlFFamcybmI3SThZSjd6VC1VOHpvczl0aFVfc2w2QS1DYUdfQ1gxYUl2N0swdGVlYmN5cnhmMnBXcWNYMTRrT2ktVU9ibFdkcVhGWmZNZ0NDcDNSOTRianA0UExRZXNmYmpURkJQdjNQNXVYZ0dYVHVqMDlNcFd3dTJZU0FDbkFfWUZhN0d1dTBVSjhCWDhKQnQ0dFFrQmJOaS1iWF95U2pyaHpFbVBzN1RBNlk2SkdrVHdUSnB3UVdsRlhPVjhGUHBiRjhNOUVLcmtXVWw5WDFCVg?oc=5">OpenAI and Google relied on the same small startup to connect developers to their AI. Then Anthropic bough - The Economic Times</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi_AFBVV95cUxQVV9zdWY0eURqdmRwcTV2SHRBVExfc0JMNVVIN0FvdldKdWRsaTNEci1MNnM2WGE4MElUV1RjUHRScDRUWXdmZVhpZC16clA3dUNyX2xzbFBLVGh2Y1JLZEI2MVQzRjJtT2E0LTZZYnR4RGw3UEpwRmlPMGM2M0FZejlrNlVaWjRQelJINEdLSFJTSHNvSnZGSXpWdzRQTEFZd0pLQUFIbGtOMHVybXp2ckVHQmk4NEdIT0VQbEFFbFlIZjdELXhob1Z0SkJ1RGV5RzJHVzA1VmV5VEQ5eWF0V3c0WDJmeHJKaDRfc2tGY0JmRzlJQmtaLXFYLUU?oc=5">UC expands $1.2M partnership with OpenAI, offers free ChatGPT Edu to students and staff, despite faculty pushback - Daily Cal</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMilgFBVV95cUxPNW9aOVU5UFRyZUtEMzFCQm9sU2N3ZEtLTlNiY3ZkRG54SWxpNTFBWDNsQ1BNaDk5ZkxFbFpKMlJjTG1fM1c2MDBTNURZZDVJOFdnZjdaQkxOY1htRnprM2llSF83ZkxHT0xRRXNVTU1zcXpmcTI2QlZFdzdFRG8xZTRLSmwzWm8tUG1vTkJuVll4S0RlVHc?oc=5">UC signs deal with OpenAI to expand AI access, lower costs - Daily Bruin</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMizgFBVV95cUxPbDE5aDJZYXRnMkRMWUlKemJSTVFFa2xHQVl2Z0lYcVVsVElzQnkwNUFKU3FMTnNhcG5IUE03U2NBOUk4VWphZThieUtZXy1xUVZRY09KblVRd3AxUncteGlvbmxoQVJNZHVlYzFFRUphbkJiSkRENFlTQWpFSFEzanFuTHRaZUtkVzJfNE1tVmtJanVhNEpMdU5JUmxsVGlNOU1Sc1NNUjhLX1FzYUwwdG5LdGhWbzJGNzJwRV90Y0VySTRhUWZucmlWd3J0UQ?oc=5">AI Innovation Institute Partners with OpenAI to Delve into the Science of Human-AI Creativity - SBU News</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiowFBVV95cUxOY0JQSGlpd0NTRlpvbko0QllyaElJUG5ud1F4aWdvSm8xVlZCenBLZ0pCWUY0Q2Jrd29WR2I1RUpxak1CYUdtS0xHdWJIVllGVC0zeUVreGwySlZ6Wnd4WXViTDkxX01aMXROYU9jdUdlTi1WTEgwZjhqM01aUHpLT1M3YWtISXNwZHhkRnVLVktxdkwxbmFmOUJzN2ZrdG5MOFdV?oc=5">California colleges strike major AI deal as educators rage at machine learning: ‘Homogenized slop’ - New York Post</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMixAFBVV95cUxPWmRfdmQ5enFvUGVLYzJLdWxLZ1MtVjJid1FhOFVWQnlWU01SVkhBZ0JlMHJkQ3lwb2ZTUU04WGNpTkJfb3NINHJtQVlmYnFQdV81VU9tdGxxOFg2enVMcDZ2MlJQY1JkUlR2RHpLRGJkWUtfd0pNeVNDaGJOWi1ZMHFmdjZ5bm81ZlVhUE1EcXZOeG5KUkhWQ1huckVoMXBobzFzSTdBUkVzOWhVek5TMXhzdTFkTGVIOTduWHFQN2RVc0tt?oc=5">Fujitsu expands OpenAI partnership with AI-powered vulnerability assessment service - Telecompaper</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiygFBVV95cUxPc3EyZzZuNjVhS2daWVFBRUM5MHNHeEQyN1dzOGFPZnlUSDNMZUo1MllvMXZkWGdSb0hVOUJKRFA2ZDJDSEY0d2NOVmU5dlQweUtUOUN0Ujloc0tINERYTzJhOGU2Y2E4NkNZZE1NZUlYdDJGNktmdTY2RC1tNEdmcHFGbU9VSzNidFA3UTUtSVVJYXY1dkl1NTRRbTNBekNzT2d3SmNIbmduR1dOQXotaWRsQ05ua3NCQ041UUlXXzhvbGFjdnJ4X3B3?oc=5">Waystar Expands Google Cloud Partnership to Bring AI-Powered Revenue Cycle Management to Healthcare - HLTH</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimAFBVV95cUxNOGxZbGJ5alpXTXlvQzR1ZjRTVXp5TDlibjRoYm80amhXN3VHLXhxeWl1bW9mMGRaazI4czktb29lcFh3R2g4UUZydXVCZkY2eTF1cFZ3ZXdKT1VuUVpmZ0FINndYUGd3VXZidXh1OXRGOE01NmhVM2J1VEgtVmFpRlBrQlZTUUFwM2pxaXBnVXdMQVpsZ0Jubw?oc=5">MSD & Isomorphic Labs Partner on Oncology AI Drug Discovery - Healthcare Digital</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiwAFBVV95cUxQSGoxY1FIc2FzT0tSRGFwbkItakI4QU1oc2hCSUd5aWtneWljbUluWDY5TkhXLV93UXpMbHdjR3h6cmlWcXl1RW01VFZlY0VxWUJrcmJ4NHhYazRzbUl1SjRmYUNILThLM1ZoS2doNkdiWXhPTzNQSV9scHRpYU5PYmlid0xKeHMzNG5KdEQyS0l3RF9nTVk2MVYwY2lucjJfMXV3R0lhc3VZS3pNVmp2RXpLMjJJVkprbnJ5YzZJQ2XSAcYBQVVfeXFMTTFSS0tmTFkzV3haLV94eFZNM1JQeG54RzJCMU9DUlp6WmkxQVFFc1ZmMjVCNjRHbVBmY1owLWlXRDB1TmxqUUJXbjdfNWZkWGs1eWRmSGFidWgwQzJjMEJwY3R2d3VmRWpGUDVKNlF4OWJWSWd3VjAtR3ZzalhjZVktenNlOUxtSEVEa1E0Nk5HMzUzcE45T0dHa0VPTjFZZ3daUkN0akJFV18wWGdVcW4xTThkX1UzQWRFeUFaajkxX2dNOWtn?oc=5">Is UiPath (PATH) Undervalued After Its Gemini For Healthcare Partnership? - Simply Wall St</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMixgFBVV95cUxNVFgtbjBoQ0hXNVZBSzFNQnZTWTBjSm4yOVFxQVZGMXZsX0xoaEdDQ3ZYc013LUp4eVRMZ2ZzOEZXbGJKcWVleHBNUWUzWW9kQzJoYXNfMkRYSUpzN2UtWkswQWxHcmdwUHdzcDJqU2JOOVc4YXIwYXZGaHNzY3RPRUp3WDJlejdQaEtTNEJmWkQzMFRXbDFENkdxNDk2SGxlUEQ1c0Fkd21QSmtyeTE2dmp0YWpsSHRKOWxuLWhrMUwzTFFmaGc?oc=5">7 Best SEO Companies for Med Spas in 2026: Who Can Help You Rank on Google and AI Search? - Eye On Annapolis</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMilAFBVV95cUxNSDA1VkhEVDc2cmpkTW9jQUdxNGZmSUd2TkF0R0p6SEZFT0JOYU80em5RTEhldjg2ZlJGalFQNHZ1UHBZS2g5bTV0cjlaRHRfal9tQWlZak1JQ1hiWE55OFhiZURGUmlwLWlpTGlmWHhvOEp0YTg4eURhR3V4cDdmc0hJeEVpSVM1dFZOOUhIcVJWbm9B?oc=5">Danaher and Microsoft: Bringing Agentic AI Into the Lab - Healthcare Digital</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiqAFBVV95cUxQaUpPZnBTbmd1TVhvWWhTLVBEQWRlSzFNVWpqUXdPTTVVSDVVc05MY1lDNUw4Yk1mNWlIclRVYXdYZmY2elZtRDZCREoyQWtNS3lHTjRHcl8xNWRHSXI3bkRBRlhCbWhrQXZBUE84UnBOYXVtWjJZaGRpZV9kV1ZYWUlKR0QwUWZUM1dHQkNxT0RMS3dIZTh1US1hZWVxQTByUTZ3LXA1NnE?oc=5">Danaher partners with Microsoft to create an agentic AI platform - MedTech Dive</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimAFBVV95cUxQUVFmX01Xa3dZRk5uRnQ4NVBCdDhSVW5QSTRjZXlndzkxMi1pZkprTThjRVNzM2llTWVXM0ZGbHppVXBRSHJwakwxYzFibk9qcEsyUHlSZjl5Z2lCVjFBMThyZ3JlaTJrYUFjT0JSQ19KN1d0MU5tVVlNWXgzbEpGRGZPNG4wY0NwejRKNkV3WHNCUlVnYWVhTg?oc=5">AWS, GOSH & Hyland Partner on Agentic AI Hospital Initiative - Healthcare Digital</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxPeWc2UVNPUkd5Zkphdnk2U0VVcnpReDhobWoyNEtSemI4cUhlMDBpZGhiTm51TWpORk1YQ3dBS1g3YzN1TlN6aFQ1azRPZ19wYWhEQnpkSy1rSGhocjk2V3MwYXN6cjVTQm0za2NiTGNxWUJXUDhJNUtfTHNyZkVRRGVwbGE1dDBQc1E?oc=5">Amazon nearing $7.5B deal to buy AI start-up Decart: FT - Seeking Alpha</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi0gFBVV95cUxPS0FpR0V3SGlTRW14LUQxVnpJcExmamZQcDE0UDdtcmpySWlUSk1aWFBpendTUWk1b1MzMFpSV1lkY2ZCTm9DMFB1b1k4VVhObTBBQWpMa2pQTGVMSzZlMFpjeFcxdFZPZVprOU5mQTRzR3NwUG0zbFg3aTBLM2tlUGp0UDBRcHhUWkJlYUR6UkRTM0I5LTZISjVLRFNxcDc3aDA1QWlhR2oxRE5TNWt1ZnFuSjQ2S0dIak9uUzJVWTRfcGNkSnlIMng2eUVkaXZjN1E?oc=5">Nutanix Acquires Ryax Technologies to Help Customers Accelerate Agentic AI Initiatives - HPCwire</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi2wFBVV95cUxNRHhxMUZkNWQwQUFYQUwwUG52M0doWWlzN1Z5Y1c2XzFtb0hhSFdPQTVIeU1na01MaHZlbWhWYlV6ckprQ2p3WTVGRDQ5MVljMS1MTDhXcFhJa1ZDblFsU1M5b25lVjFRbjBZXzlpYjlJdmFWNTBCWnkwR2hxRktMZTUxbFo2ZjJ4UlE2Q3RfZnctemhPeml0a3NFaU9kYV8xbG96NXVlTkM0a3RPaTVxTDdjUlhSNll3ZFVOX0F2YVFPLU1lckI4UEp6cFVrZ3FXdFdiTFpHb2doX3M?oc=5">CrowdStrike's ARR growth and proposed Zscaler acquisition create upside: analysts - TradingView</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMilwFBVV95cUxPbmMtZkwtNm9XWnFKeG15Nm1hQVNaTWRXekhUSy1CLWtoMVZzSFVXbVBJR1JwT1hpc2RLcVFBT0FDaTM2X0MwdW5OZ25ueVI1RmwwbEVKNkFKV093MWJNcTlqREVGSjhMOWVYbzV0Sk5zR1RnR2N3bjN5STl1VlBCZUFtdU5wVXZGMkJMU1VjZENhSFRYSXBn?oc=5">Minfy, AWS expand global AI and cloud partnership - Express Computer</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi9gFBVV95cUxNSlZYN2ZTTEZPdS14alZoclFBQ2JlSWU4MzJrc1FJNEdYX2xaWVhDQVdxQWZ2czRScGVrVUh0YnFaa1N0VjN3Qktuc0M0Qm5vQlNhZTljS2Ryck0yeUhncTBRN0dCNE1lckRwWGZXWW5MT1ZkRTd6ODh1STMyOTgySjRmVElzc1h0blc4Ni1KMWczckg3djJUandLbG1EWHFVT3BKM2k1WXlBeFRDWUJteVNVTkZ5cDZ4c1NsbUFsUzc1SUR4Z2s0WkpuNEVoeXRWWk1Zd0VoWHpRbnFUbTd3bFlGSXpUY2p4cktBYS1EWVhHaS1CcVE?oc=5">RSNA 2026: How AI Is moving closer to the point of image acquisition - AuntMinnie</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE9hSmFaemUzUldRaWhTb3diNE4wU2dQb29ab2FXLS16UzcwdFU1a2tjUVh5Y2t0WEJweGREQ1JIMVczYXhmZGRQT3pXa0FUU0xFZWEzVGpnT2Q4MUdhWEVFMWhmRkNyZXVNbkdqa2xpdW03QWFT0gF6QVVfeXFMTjg2VVVOYlVHWHJaNUhWUHZMNjFQQ2Q5MmptU1JiektEbXNWMUN4SzR6OWxRSjVUTFZuakcwSEtHUjU4MUluQi1QUXQtc2xvWnhSY0NXNm9SUXZraElHZ290VTlUMlloSXhBSVRGbEhBcmVRYXZreFdjc2c?oc=5">Amazon to acquire AI startup Decart's chip software, hire founders - CNBC</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiogFBVV95cUxNVGFJdUZQTDk1MmFuNXhMcWtQbjJuLXVaRkhFVjUtZ2thdzRfMEpDcVhiNUN0cVktbE1nZG5HNzg3aGozQ0JNZGFWeG1MR2RhNG9kVnZPZHYxRWNoUWtjQlpKcXRCU2pEOG9FNXpSVzFEOVp2dG5HMHdJa2RiNnVEazNoV1FtNGsyTkFTT1pwTVVQZkc3M3FBWS1vZEk2aVFwQ0E?oc=5">Five9 Completes Acquisition of Level AI - Yahoo Finance</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxPbzhJdW9URDVnWU9KczRTN1BIRUdLb3FUZFdBOFhJRklZV2ZNMlRhek1RZmxrUzVfZWZIeDJqUktLZm9lU2g2SFVDX1B0dFNYQWU5blFFVkl3UmJCeWZ0QzNLdkYtUjVIQTZRdV9xRUFMRzNHVmRSaUFRWkRaUXJBRGN5YWtIOHFXTlVJUEV6c2stZ9IBlwFBVV95cUxOcG1kTmczSmh3SFZ0RzJLNjVxNU8ycG1jRGhnd0EtMnF6dmhETWwtUTEtd1dnUkwzQWNTNkotY2F2ZlJSb0VTYnluRk1zMHBZdzNZX1R6VzQwRktaSVIwR3VybVI1Um5uNExzNWl4UUdTWWdvQi05bU8teDR4NGQ5U1JGVDN0Z2NHVGtjaEdlY0o3clpJNXZZ?oc=5">KPMG rolls out three new AI cybersecurity offerings - Consulting.us</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMie0FVX3lxTE1zZWtxMDFBVDItOVVoWUduMHktVjZseE4wSnlQcVdzcVN4QUZ4TnQ4OV9DMklNWTZkY1Q4aWlXbEp0S05CbWk3YWNfa1FsWVExUHpQaXE2ZnRtaVB0ZEdsQVNWNTViblhyZkdEc2RaaXZaZVR4TmVWQlZIdw?oc=5">Less AI noise, more AI value: takeaways from Microsoft Ignite 2026 - Tieto</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiqwFBVV95cUxPU2lTS0cweXJLRDc2bW82aERUZzlJS2QtMWk3SkN4NVpveFlSVElfRFlkb0FrOFMtTExIUjIxRWd1VkpTNldCaS05aWxMQzRHN0hMOTlvZkpISzFoUGpYX05BSHBwRjA2cTFiN0ZpSlgtQ3k2Nk9UdjZvbkRuVDRHelNicHp4YlVoOTNZQWhPRm5TSjRETWp2OUpvcXJQZGN5Y2ZLNVFPUFVEVTQ?oc=5">Patients Are Asking AI First. Advocacy Groups Can Help Shape the Answers. - pharmaphorum</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMisAFBVV95cUxQemRrcU5IQ2R4alVRU25VOEx5M3hsSy1TUE5HXzJvQTQ0cm1BRW5OMVFnTEpCb1VoX1c0ZzJ5bWc2QktnaHdSeXZCak1Xa2RQa3ZxOHdoRG1tOU5sWDBVZGdHbXk2Rl8zeWJtRi1RdWQ1UU1ETEliMnNnTVd2TjNrR2VmaFNqVmNYQWJFYnNxb0w1WW40OU8wLTRvRlBmREZuNTgySS1tOHN6ZlVOanQwMtIBtgFBVV95cUxOYTVkXy1Wb0gtS0hIOVpTVVVoZTRzYWNMQ05ZbnRIZW9Hak55NHNOaWlYLWI1b21vWldjaGtqa3JVVDZlbHZhMmk0c045YldjbXFKcDQ0dEtzZ1lIekpsd1hKekRlQ2ZtR2piWjR2dUxqMnF1d0E2dUJxc0F2TlZEeng2ZzJrOXB0VVpQSFNVNHFwVXhQZ1BRcFl0WE9YZUQ0Nk9OajhGV0FSclR1cmpQREwtcUpDdw?oc=5">Arup and Schneider Electric partner for AI energy infrastructure software - Consultancy.uk</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiqAFBVV95cUxQeDdLZDY4ems3WmNYV25HbW1iazdJUTVmdzhOamtjeUIxRlVYTGpNRVNuOUJheDA2bkYwZ1pSRWZOWXA3Rk40UGtOQ2FRZlY2ZmxmZk1PNHFNeVY0X0VLQ3FhekZWX1JNcThFYjNIU1FScVZtRml1Q3B2NHBoT0NTQ2xNZnhNRzdaVTRvd1FSOHF0dU1RMHFFYTJpZ0gyU1U0Z2hEZHJHeFY?oc=5">Best AI development companies for UK financial services [2026 comparison] - BusinessCloud</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi0gFBVV95cUxNSHZXQURXSmN3VzF1OHkxV0ZwVmpkOVQ1QjVySjBYYVdpMnRGLWdRX0tfdXBOZXhJUzhyVlJyR3NacEFRTnl1RkhOUVVLZU0weUliOG1BQ3JKSkJuVWFjTjN2alhRZ2E5WndDLTN4eGstWmZlajlwNndkYzZsRHdic21pZGJyb2xRcUFaWGZvY0VIZmFsRjgyQ0lnZ3B1cFdoYVVLeVBXNGVuWkgxUWFlQmZPVlpDNjNvakhFRzU5TDNqUXU3M3RWUGlLZE1aU2VpSWc?oc=5">BITS Pilani Alumni Founded 140 Deep-Tech Startups; 10 Ventures in AI, Space, Defence - Shiksha.com</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiwAFBVV95cUxOdVBWU3NySTNmejRCOEo3S1RTTEloeHBiRmVZQ25XTkMyQWZ0YlRjYWExbjcxSl9EUEEtTzEwWC1kSDMwaE5sVmozdzdPVlZzTXFFMk5qTkZpZ1JVWGU1WndleUtlWjh0QjliY3puZzJCdnRQYlFpRWRwNllNemtyRDllVXNVNGlmYlc1dXBtQjhuZk90S2cxaERmblhFNzBPWnF1cERTSkJ4Zk9kaVpJWllYV2hSTlBjMjkzU0E4eGM?oc=5">Expanded GDIT-AppGate Agreement Covers Federal Data Sharing and Tactical Cybersecurity - The Consulting Report</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi_gFBVV95cUxONnZsbHNnQ0R1N1YzLTE4Z19wY1V6UEhsWnRUck12cVRxVmVOejlyeFlqNnp0UU1GOUpWU1NTcUlnU3laOHhZRFEzVS1rM0Q1TnExVFpWdk9xWTFBR2M2amMtU0xYWXJfNGxnSm84ekFWVnIxVEdXY3VBOE1SZUc1Ulk0WlhtZENaR0FTYl8wUjNSNGVOY2ZkR0pBcmZnR0owRmZVeTg2ckpNb2tWVXdabFhNclN3b0VKOG4xeXhqR2dHaTN2LU1HRldORUJpTkZSODQ4OWkwV05OMnZSVS0zRGUxV1pfSHRhZWpBNVYwbjBIQmF0dnpZRlduVzRrdw?oc=5">Verra raises $5M to unlock institutional memory for consulting firms - WBOC TV</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMirwFBVV95cUxNenRnbWgtekE4VG03Ry1qbWtOWHB6eENuNGlZQnFXeGtMZHBxbXpEY0QzUDRUZVlyRV9jVzBpWUFfTkZIYk1oejFpb0VUVWNYb1d3UnZ6LURDNXdLV0ZvTzdkYlVlSDlvTmhjTC1rMXlzR25OOU5XTklGcEIwaDFLTjdGcEZZV0Zlb2hUUWV4ZW5CbW82Nk1VY2FhbVBzT3ZLR2sydVUwQTJlWFJzaklj?oc=5">Verra Raises $5M From Kearny Jackson to Bring AI Agents to the $1.1T Consulting Industry - HackerNoon</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxOOUx6Z0lqV1ljdzhkOXl3dVVLNjBFa05Tdi1ZSjhhVTBsVDZTVnZUcE56R3BzWUlzQkVKMXQ0RlV6aS1TRzhQdTlnVHc2WnJCN2ZzWUI4aTczZ1hwWHJuNm9BczFOSWNQcFhWanlOY3BXY01KUENyYTlEWW9rbk51bFRxOG9zNE5IU0JtcXV1MEZVTTNtdy1nTGxRRTVXZi1aUnZXbW1xU1ZTTl9Ld3duSl9PZjExU2NIZWVsZVdR?oc=5">Ex-OpenAI and Palantir duo’s Verra raises $5M to build an AI memory layer for consulting firms - Tech Funding News</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMicEFVX3lxTE5aY3ZrY196a1ZweDdNUW9yblJSdkhlZkE5REMyZnBITEtFb2EtQzVoa05wV3pnNG90YllEUWxWNXB3RXFCbllmVDRlN25hT1dWeTZVazJhd3I4Ykh6M3NaYWhFVTB4anNfaElSZVNJT1U?oc=5">Verra Raises $5M to Bring Consulting Firms’ Past Work Into AI Workflows - Korea IT Times</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMivwFBVV95cUxNOWt6eGtVYzhrYmNsMWxBbmdDdTdkVVV0cUZ4em1NeGNFOGdnNDBzb0FXWGFOZnE2eGlWSkhWQ2NFc1gxSUlVd0twUUFTZEZhNDQyNEhuOVotUmNILUJ5cWNPaXU1WDNHY2pRdkROeGRRME5wcjJONmZ0TkE2c3B0ek4xWDJvczE3Rkk5S3JGQ1Z4WjQ4d3RGWjY5LXRzQUZkdEZ3YWhEUjJhTlMtenRGUnY3SHNjZWhUWXNGbXZkONIBxAFBVV95cUxPbERmT0lDVXJpX0hfbUhTeG0xUFBpVVZRMlk2ZHJyR0RfUFVyQUdEYnFOSkp6ZlRiejZERGVsdnZ0T1J5SXNCbEliRzBkSDd2clI1M1pySlBhMGdOSnU1TjNlejg2ZnBFLThlaUZXQUpZTE5mZUZVa0QwLUwtMlg4cWRzeldiRGk1eHd4TW92em9PV2xrYmo2emRWSHhBRTd0NVZCQVM4bVNQUzJMRDFKbkNFZTFOdWdiVDZDQUlLWE5RelVL?oc=5">AI boosting revenue for software firms – but measuring ROI and costs remain difficult - Consulting.us</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMinwFBVV95cUxQWFZSREdiRk9pNkRCcXZQbzB6QkZiUTZVbDVEU2wzUHFEMm5tTGV5eUVLVGVXM2paNWYtVFZJaXZETTFCamZoVUdFeFN5MlJGUE4xb2s4R1NXREl6ZTRRWlBLbmFWb2lYQUZUaFhDUUM1OFREY3JwRmdNcWFXY3JpV1N4eFF4Uk94Q0k5MHRERHExMFRGNTFlOEl3R0hrcEXSAaQBQVVfeXFMTy04b2U5R0dVaXpaQTIweFdMc2V2VHZlNmhNcUpVSFY1TnFDcy1tVWs3UXk3OFZYbmVmanV1WG9UWlhqZk11OU1NNEs2UFNheHFTWG1TdkxyRnpDN05MOWhLMm96TXZxTnU2NnlDQTBmVXFINkJnYlU0UVBsclZYaTB6NnVzVHFRMk1xSGVtaGFydzJUUG42bjR0VldoMjN3RjZCd00?oc=5">FTI Consulting hires Sharon Biran as senior managing director - Consulting.us</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMirwFBVV95cUxQdExiOTN2MDlaQUdkR2ZMRkdubjFlOGNwa3U2Q3U5MThYbDl5Q0J3MkhUdXgtbHUydHEwei1ZaUVWbDJ3bm1yN045dEtBRGEzdGNPeS1hdm1XWk9WTlZKMlBsQmM2RGVOSjBlMENZa1Bsc0FEWVhGMGNjbGZBclhBbFlqZVRyNEJDUnI1ems5RF96YWkzY2hWd1FUMjAxdkNKRTZ4NDg0dTcxYXlIMERr0gG0AUFVX3lxTE1wZFI0dUllVFVzLUlWZXNscHl3YjJxSmk2MjJrVXlaY29ZSEZwQ3cyTW52ZWRDV1RBb2NTclMzc29pRFhNbS01aC1QbVQ3YUpRLWVRWUpkTkxnMERQTERDQXRMOE9yTjdkUWUyOUFpUWFLYmxWTXdGWTVlNkVpUlFPVVBGTWY4S0hNb2M3R2E2dHVVUkNLbDNLRGNSaGR5dlhNS2c3OVdPQ19mbEVLeFJaWm5sVw?oc=5">Aiimi helps Anglian Water identify ‘50 use cases’ for AI-driven innovation - Consultancy.uk</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE12eFdUN25EV09Lb0tFOGVMa0RqNlItYkowaElRV0pnVFhWNXZCSE5hTUtoQlNHS2RaaHh0eGFQVF9kdnl1ek5lVXVOLVpsZlBSRklsZl8wRWpzMHk5aXhNdllJdnZ4UDlfalNlV18wLVlDeHBsUU9HLUpUdlgxdw?oc=5">AI Agents Are Spending. Are CFOs in Control? - Bain & Company</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMirwFBVV95cUxOd2tUaUtkVm5ad0RZRzNPZzJRdlUwZ1U4NWp4X1hTNFI4X0FxTElZUWNBTWJyT2w4X1B6REJUZjV1SlBNSlp4STVRZklkdGNqSjNSSzBrNy00QVV3SGRLODgwX1hUTFJ3WmFGVldMbzd1TmhWbU1sU0Y3NmJidGVzVF9qUUZfVmNwUFNvdVRTcG9tN245bjM5Qkp1aWpiM29hZGtmRnhtOFdaUDdkcFU0?oc=5">AI needs $4.2 trillion in new revenue. Which industries could create it? - CIO</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMijwFBVV95cUxQX2k3Y0ZUYUZ5d2VIYXhUZEdTWW5uZkUya3I3RnczZ2ZCQktBLUdHcXVkRzk0MURaZEM4N25WbnB4MnMzblFrVmhMTlBtc1JRSDNiVUlmVkpLNlFvVjJ2eGRxbldRMVZzWXZQUlc4eFVFX05vR3FNdlhtZ0RRdlF3NzMyLWZSenhFemljR2Izdw?oc=5">AI Is the New Search. Here’s How Retailers Win the Answer - Bain & Company</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi9gFBVV95cUxQNXRIem0wRDNFa29zOEJpN2NzVUM4NnRTZVJZRVlOU1hldUZYQ3VEVXQwSDNTOUpjb0tmT2pQUUtILW1mdVdySmlXUnczWHFQeE5nWlEwMjA0ZU05dTh0ektZYk45dDRORy1WclVyay14U3RMVWFSeE5pa21LclNsUzB0d1lzVXB0cVJjVVpWYXBId3lVdFhxbXk3WTdkZVJVYzJwdkY3bElHcEZOZGRYZVlIT3E5SjQwRkhHUnluY19CTjU5WjVGbTRVdlpUS0hNRlBtYTdDYkhfWVFkUXh0S0J4UE9URjl6TGZ6Z3NYam5LZE5OYUHSAfsBQVVfeXFMTVF2OE5KNjFNeERZTllodjVFWERnZ1VlVXNyRWtWY0hBdU5wLWtnRjJudHZWUkV4WWdmZE9lRmU0RkRsYUhwUW4zQjd4V3RHSHQ3ekYzMFAzcVFyZGpPUzhCajE2MjBVWDN3QlBPa3dZVFNMcDJrTHZ3bTZiaUpXZ1FWR3VMd2xXOFkzSHRONm1pc1hEa25FdEJndWtUd0c3RjJTdDZRdk84SEtVcUIxVzJvNTFvaVNjbXRuWF9Jd05RRVp4eHpFLWEyZGFZdm9pdllzY0Z1TzNDVnlGRXlFNzVfOEVwdVU3RV84NEZmcXNuRWpnODN1S3V0WUU?oc=5">AI Job postings rise by 60% globally despite broad-based hiring slowdown: Report - ETHRWorld</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMinAFBVV95cUxNbWFhVEF2Rm1fNHFCOTg5ZzlTMUEzRTVfRk5sU0RUak5VMTltS2IyNkRLSlJzT2kzbnZGbzUzYW8zTjBlcEFpbm9iUWY5ZVFmU19lb1pteHgyRThrRlh1M3RGODExYmlQam5Ud29EM0dwMHJUc3ljaEhndjFmdko5YzRwbkVuS1FicDA1NTRKLXMyZWlCU0QtV0kzWlY?oc=5">AI skills shortage drives EU firm’s SA expansion - ITWeb</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiYkFVX3lxTE5mM2pReXVoWnZPY1U0eG5DZHdmMVF4NDVYSE9DaGQzeVQzMWVYTmJYc0NYVkU0cW1oZ2NFcnFoVEZXLXhaX1k4bVZneXRVa2NfRUktVksxaGdhWUxRX3JwWl93?oc=5">Microsoft Ignite 2026: Is Your Enterprise Ready to Let AI Agents Act? - Bain & Company</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMixAFBVV95cUxQUkwyRzdOT3N2OEs4VDcwclNkNEc0cUNIekhnX0RQTElxZEg0OUVMb3FCeG5mNjNXWnF3bENfQnEtWXpHQzEwc21sbDVnRERXNGNZX2F6Yk52QUU2Q21BOW9uMVBEWDJVZkN5YmZwZDhUQUNibEFQakFJaXFuRHc1OGp1UlhXb3JsekZsZmh1WXpUM2pSaF85bjR0Qnp2SEFZWUhJSW9UejVpWjdMZkNGNVJvWWM0ZDcyM1NmRkpER29vVHVG?oc=5">AI Drug Developers Post Higher Trial Success as Deals Hit $46 Billion - PYMNTS.com</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQSGlsbDUwbXJWWDF5ZzJoZVZEb2FzTW8wV3ROd05HVXFJUC1aSFRBYjByRzV3RWZZUmdEVG9SLTJGaXhZQVFFd1ZHTXRDVVI3MG1ibmdHYm50enlBVG5wcXhFaGhPSS1ibDRjckZBTzU2TzFFcXJSTHFabVEza0M1MUlGMDRIdFQxcXc5dy1wd2s?oc=5">Firms prioritise workflow redesign and ownership to scale AI - Singapore Business Review</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMidEFVX3lxTFBydmNTVkdiNDRjdmdlYTc2ZjZJSDZlN0otYVNVUDYwUWdMYVVoTE5JOWF5b2RHYTZzSjM2RURkOU8zZk1uTjV2SDZ5U0x2UmhhVldkbnNlYURQMVZzdDRJaC1iaEttVlNhM3U2VXZHSkZ0bGVP?oc=5">Levenza Launches Enterprise AI Agents Globally and Adds Voice With Fluid Inference - Unite.AI</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMinAFBVV95cUxQVk1PX0dIZjluSS1tdUlzaFc5eGJUSUpOY0pYbk1SckNvVWk0dWlBUDZhSDBjV0RGMzhmOW9CSzczSENldjVxLUFLcWMzSFlUcXRDcGZHM2IyNFhfRTBiMk54Q3FiVTVvMXo1WUc0a2h5ZGJabHFMTTdfcENWTXJkeHdNTmhWMVFuVFNkbG9yUEE1am8tRnFwcU1IOXo?oc=5">Connect with KPMG during the 2027 J.P. Morgan Healthcare Conference - kpmg.com</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMic0FVX3lxTE9aN0h2MnQxRGRhWmg0bXJxOE1kdFZVQ3dNeDV4SDlUNFZJOWtFZmdUY1kwUlZ2eThQRVpWX0V2WmtTR2RtcmVOZjBqZXllNnA1QlpaTkdmRjdDWV9uOGJja1lGU3NrVWVKNzRJVlkzZHFKSTg?oc=5">Biopharma's moment to act - kpmg.com</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiwAFBVV95cUxQQktaQWl3b0JqNGxKbmJNMmY2aVRBVkNTWjktdDZmS0x4bXhnN3dvRm5qRldERXA0cEJHVUxpNDVRT3I5ZU8tODI1ZUs4UTJ0b2lnbHlIUkw3QV9OVDBGOTVXRUdZMkc3SlBSTjRBOFlqWlZ0YjduRS1YaEpxbjBHbC1KZXNWX2NmYW82VlNRcnBCVG9JZmRkUGtQZXhnc25lM1lvMmlOeUV3X0dGLVlqT1BpcU9ZRjNwMWZiaElQRms?oc=5">KPMG recognized as winner of 2026 Microsoft Low Code Agentic Apps Partner of the Year Award - kpmg.com</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMikwFBVV95cUxNWTlpdmIzUFNCNi1INk1fNXllN2RKMDQ5TG5YZm0yelE0TWRCNVFIaFF3NmhWdGNTWFZQQURtTy1vd0NiQUNERFhvYmw4T3NLUFB2eldTMEdjZ290WmJEVFFvUWFQS2tMdl9qZnlKYkJYc2xHRVpmOHU0ckpndXhKNUpNRWNhZkM1V2hKV0ZGeUFFVzg?oc=5">Sanctions: New states of mind - kpmg.com</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxPeVVxREJnRnBSX3N3VVhsR2ZnRG1saGJRLVQ2SWpKT254eUl2bTlNUjBMdzk4Z0tkS0c5N0VBNGYxakFBbmNBS1Q4M3lyMkxWbzBLeGZfaENyS2N0Q29iMWgwcFN0a3dNMm1vd190dDVGSTRXVDBueWNpSEdLNkVUc016VDZpVEVjWkE?oc=5">CEO Outlook Banking - kpmg.com</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMilgFBVV95cUxQZGdhRlpabEQ1UnBURzRRS1lmeFhQZzh4aWhhODZFb0F0X2YycUI0SXNkUnlvSlFwVUV2Mkp1UFZPZ0VjZGFJZ2ZYRFhHOHI1aER2QjFiQ2tqS2NOOGRPMFR6N3lnWkp0MzM1bzNZRFJ2eE1zOHFqTXNsUnc5VVdFTTNGU09SYUh5RWkwSkdZRk5ycE1EVEE?oc=5">Voice of The Consumer 2026: Middle East findings - PwC</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMirgFBVV95cUxQTzRaV0stYTczYXUzejNvS2Nfby04Sl9KZ1RtR0xvMWdFQXlUbS1Iei1nWkt3MWgxS3RLd29Xa21fSi16eUc4anBXYVdKaHU1MDBjSFpfN0VoWlozQm9IeE5adURBY3lUNWJJenloOXdiVVNCaGRXaHlCc2FZWVA1MTFRU1hiNnFOM05vQWpYT1lISVk3ekstVkw1ZWVUY21uenpLVHU1UE9ncnNGSVE?oc=5">Playing Rock, Paper, Scissors with a humanoid robot—and suspecting a little foul play. 🤖✌️ Aishwarya Anand steps inside PwC India’s Future AI Experience Lab in Gurugram, where artificial intelligence is moving well beyond chatbots and onto the factory flo - LinkedIn</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi0AFBVV95cUxPWi1KM2lFNHNKRmh4eEtsTFMydEJCVWR2eklWWDRPNFdiTDF4cDVvYWpOaEJIRDZDU01oUE9VT2tNZ0ZYdVd5aHJCbjNFRlBaN011UDdoZHQtNnhsdXpadmtyM1VJbWltUEFjSVZweE5PeFNLQkpnU09MbUFtN2lrcS1aMlEyWnlsN0ZBOFA0dkZLbE1xUlg5ZFp2T0NvUGlhQkFZSm53eTFwMl9CeGJUQWxURFdXYk9ENGxJYVlhTXJWMDJzWTBQdVN6UXg5UUlm0gHWAUFVX3lxTFA3eUNScXByVUtjUGZZWlBBdlJXRDdoN2drU3FKLVZadnlxM2tuY2F0QmkxRmJlU25tN2lmaHRlTVJGamxoTy1HMlIxbWpTZ2xXejhIRjJyZXFpdXV5N00zUmxTVU1RUTF6WV8zNTNvTmZ6UlFucjhpNjJWNFJKVk5ZTXBWYzlYYWltSWVYcnZXUzh6Nmo1Sm9EZHpfR2VhQ0pWU2NEZjRORWFpdVN6MXlpVUg2U1QtYk5LWlZxWTFocmFPMF82LTRVa00tRkdfcE9JTmRvd2c?oc=5">PwC India launches AI experience lab to accelerate enterprise adoption - ET Entrepreneur</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi4gFBVV95cUxObS1Fenh0cDRfZDFpYzVfRThVdnlKLUEyWms0U2l5Q082bWxlYm5pUEVVWXhxTW9EaHFCTkFYS3drUjFsR0l4bDk2TUlwZnc1X205LUhXX284dW10YzdLczJoWVV0Q0VRSDlRX0duajd2VDF5TmtwMzFrUzZYaUJGaXdHSTV6ZG1pZDRrbkdBSHVhanFJWUtjVWpzcWxxb3ZITXM0Q0dBVUtndGFUbFhHWDhtTEtvM2FUc1RRNzR5dUx1SG5Rd3BYZkU5RWpRZExXdUtPQzFTYUc1dkhQd3dXMlRR?oc=5">PwC India opens the Future AI Experience Lab, giving business leaders a sandbox to validate bold AI ideas - PwC India</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE1TZ3FuajVEMmlRbmRLSjFhb3B4YzJQbnRnLUZXLTBrQmNTY2ZiS1QwTHc4eFZZU3EyOHQ4U0xkWC11WWNLQzBBN0R1QUVVbThuNkFEV3VobGViWWtCRzNHTDVjVQ?oc=5">Wipro and bp Partner to Bring AI Into Finance Operations - Unite.AI</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMisAFBVV95cUxOcHhCZkhObFRGSG0tX05fMnZnM3JjbXJfakdkRWtsRFI0b1huT3BuWVZySkszSEZzejNpUFJqeVNiYXlka0k1WGpvRUQ0YldCVmljX0hWWllHVGVkR0FnWGtUb0hqQklFNmVZeThoUlF3OWZoSnZCTVBPeURyVlB5UnVsUTVZM2piRHZfd0RQV1hvNTdkRXFmUDVLVklqaW50eUpOcUU3UlRxWGQ4dTZLZw?oc=5">BP transfers 3,000 finance operations staff to Indian AI services firm Wipro - Reuters</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiuAFBVV95cUxOM210X2paU0NCSmRpT3hHSmNIZkhfa1BmT0Y1MVNMYWdkOTAxVktQRk9DakxkVUFQNkZock10U3N6SC01ZDAtaDFGRHc1SXZzaTYwOUZCQm9KaGUxa1FCUjlTYkRmem4tbklrX3o4dlEwZ003bUJhbzVIWDJzNjFKajhHY19nWFFqZmd4M0ZGbEh5TnhhNWkwQ0dsaGVJcC1OSHZHN3hzZ25jTEtWN2tFb2tIUUQxaTYw?oc=5">Taylor University Receives $5 Million AI Implementation Grant from Lilly Endowment - Taylor University</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMimAFBVV95cUxQc1h1NTBoWlBTUXQ2MngwZEM0Ql9YeWZ6ZUJYWWM0RkVDQjliOW5wTWRTSjNOR2w2M2NLU0h6c0V1Z1VvQzlEamEtcVAzUDMxUXR0dGNET2xMRHNEN0huNU5DazlDM0d1LUVLSF84NEdXdVhIdzlqNDVaYnhyOTlXbDFCRHpScEI3S0s3eTBIeHR6QTZpWHV3YQ?oc=5">EY Han Young buys 2e Consulting to build AI advisory muscle - Dealroom</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi8wFBVV95cUxNOVM3TjZHdTFzVXlMOGJHc2FJY3NZaUtSZ0MweG9VRVNXcWhoc0I2cEtSbXVNQm1LNHlURjBXX3pOdG5IUFBLZ3VicHd1bFRLdnpRX2l6VWFLeERWeUhqNF9JeDZIS21UZEFWRmNPT29wd2RUaHZmajhuZE96TTJkY2RCaHF1VG5weWdETm5iZTZKczNmSHJFV0NnWkhmQzhiOGxCUFdFOVh6UmhyV2c3TWNzc0ZMLTdpN0hTUEZ4SGR6STRodHJRNkcwRnM1a29xTmx4emhwT3F5cDg4LUt4UlQyMHRjRGdfRTRCc3ViMW8tdWc?oc=5">Victor Vauss Launches Private AI Implementation Services to Put Enterprise AI Back Under Control - Montgomery Advertiser</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMisgFBVV95cUxNV2xXOTdfbVl3czd1NzN4MS1lekpvTzZ5cmlScmRpVmFScVpOa2JoVm9aZFR4SDBURzJONXlrZ2NfdXIwRC1Edl9vRmo0YlBMVHJYaWlBLUk3eDFIRWRZbVhfZlVvdDB2WVNndTJzelNrSkd1OUEtOTdrTmd2OXV2OW9MOExKeExtU3RfZEQzZm15dFl0TWN0TW4tYzFXU0tXMy05RVpaWTROQ1pDV3gzVDZn?oc=5">Lilly Endowment gives Indiana colleges $291M for AI implementation - Inside INdiana Business</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiyAFBVV95cUxQMFpjZFhjWVdFV0pBU0FSY2dOcGdEcHZpcEk4amNWaGpZXzhSbHI5QmliZjdOM3RpMzNCdy1iZkg4VW9tT2VUR3ZyOWFyVjRDZUwwTm04YWl2V2h2SEhmTldwVHhSWS1QWUhNd1Rkc0lQWjhycHI3bWN6Vld3bHpoN3pqN1R0M0ZVMjVLYV90T2ROVUEzQkxOejI1cTREdUhQYW9mWmJFbjl3N2FwTE5oMERuWkFtQ3FvZ21scXlvQ1lhQmJpUjRBcA?oc=5">Putin calls for widespread AI implementation in Russia, proposes updating national strategy - Anadolu Ajansı</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTFA1S2tQYWlNY3FQQWJuOHNXVER4RWk5NWdTSlE2VUt0S2JOc2dOdmFrT1o3V2ZKV1dDTXJSR2c3N2ZnQ3gwVGMxdlhWMA?oc=5">Mikhail Mishustin holds a strategic session on AI implementation and regulation - Правительство России</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE9TNGV2QnA0YXJpS1FlWlFZV3FvSVhZSDRBQ19UVVl6aTRha3RlcDFjN3A2bmFhcDlGdGljSFFPVm5vWV9wa0FDV2RmMk15cWhpZVFtQkF3cGJOZ2dYaEtaUFMzUHBEX0lybjFVanp4Vk1nTGdu?oc=5">Anthropic-Backed Resonance Launches to Close Europe's AI Gap - Emergent</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMitAFBVV95cUxPYUlTYXR3SzBSY1E4cDE0MFhfa0VqbnNLU0k1eW1CdHVYU3NNRFFyLTE5Qi1fTzJSTWt2UV80bTl6R1RyWkJfb0tYZFhTb3ZYQlhLMkFmN0tlTTNTUmE4eTNMMW9tMmtFN2MwdTFLNkRON3hsVTFtMmw4RFlwY21Ma2JJUEdvel9LbFdsN3NUR05OWHdJSkljaktObm1zUGVBNUk5LV9mX0thN0xmWEcxWDVMUVDSAcgBQVVfeXFMTzVEYWJHTUdVQXY2YXU5NXJMdzdXbXlDNk9vblVDb3F6R2wwOVo3cmdEY0t1ZFBKZURsTEI4ZmZ0cFhzS1dteWlhUndsYzE3N3A3TUNKN0ZEd1BxQmJqZTNVRnVieHNYajcyWkFid1FYYWFqYTRBSnp2N1lnZ1FOTGNmbWZJTDRwd25Rd29IS3l0TG5kQVVOVnVlX3g4MkpPZmZaY0lYamhGV3RPX3laX0dlMmVhejNpZGRyR2FUSXNER0I4eHZBcFg?oc=5">Consulting and engineering firm to bring over 250 jobs to Charlotte - WSOC TV</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxPajZiZ2lBX0U0Ykhsdm45bFdIRDd2Z3BoZXhpSWtrd3hsR2tVdGhlRXNtU1BfTDVHT2tWVG1CVkEzcnhPbmxwUkhWb0ZtSjJTSjRfanBQOGJEN0RhbF9KLXJqdnpUNXBYMWZUN1k1THBRb2dQYTliaG9YeDkxWmE2cDRRaW8?oc=5">OpenAI Will Pay You Up to $8K to Preach the AI Gospel to Small Businesses - Decrypt</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxPRXBydjhoNXkxeVoyVzk2QU1RY1NsZG5nZHFsNjJDa1dyZzh1VF81Y1BsWDlpMVEzM2o0SGVIaDY5ZVdIN2p6ZzlIQ256WF82akVILWNpT0VxVVduZ09leEdxRWlCXzNraThiZXBoN0hUSXNQMGxNRlo3ZXBuay1jSnB1MWpJbmxRNTE4OHdhMFY?oc=5">AI’s Path to $2 Trillion in Revenue - Apollo Global Management</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNeFk2S18wRXlJdVpvQVNPOVVoRl9wVllUTGY2eXJ3Y2c4N2JlSUprUEc4dVFEN0FjeHk2dEk2QzJteEx1cVp3VWMwLTQzd2xoYzlvbVZiRHF1UUZRT28zZ0F1YnZmY2xSWEVKVXlBdUxNM0NlV3ZmNDZrclUtWjJNOG5KdE5wRGx4RnJqZ0pqSnJWdw?oc=5">Apollo (APO) Stock May Be 30% Undervalued As AI Credit Risks Loom - Yahoo Finance</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMirAFBVV95cUxNMEVuc1JDeXNGTDB1QzV0cXBwTGNRS09pWjN0NFU3aWRUYkp1RXZNZUdOSGFCZjhCSjgwTkQxTWFndC0wMGtoZXFJaEVJalBucjI1djR5R0xpTjZ5T2s1a1B6TkFrcjA1aXNDWWhHV0ktOFIxQ0t2cUp6WnNhZWZSSkdBTzQ1NFRDMURuSXJWMVBNTnZMak5lTy0xcEdOYnUwMk02MnpvTkF1ZkFi?oc=5">Brookfield Stock Climbs as $1.7B PGP Glass Deal Targets AI Growth - Benzinga</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTE95M2gxNjBfODJGS293LWkzU3BETjBJZGdOaXdUWU92cDJPU3l4Z0puWVBrSW5uTlU3WjM1a2htTFBYcW9KeHNWOFFsUXdadEE3cWcyckxGZllScUpJQi12TTQxeHJnZGYxRWZwRDBXaw?oc=5">How to use AI to find the best flight deals - The Points Guy</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi7gFBVV95cUxNbENFQzlQdEItV0ZtOVdsLVhQZngxUW5HVnNXWndCT2RnOEQzaTZZOGVjYUF3ZU9OSFd4OXFva191NURVRWhOdXU1V0JFaExkMUVVTGw0SVA2aGRMTzNjTHpZNzhSQzlObkVSSTlISHdBWGZjWGpXclJ6ODVQdlJhVjRuXzZSU2pvTmNoX2w1U2hqaFYwc2dveTJkN01TNHNWd2xPUlhSalRVRmxnRnYzc2xhVERuOGQxQ0dick5DdFRPLTRTcWZ5U2JjRFdOVGVhR3RvWFdMMWFaaXRLQ01iSmM2Vk10dF9WQk9JdmtR0gHzAUFVX3lxTE5NMi1Hb3NyeTA1N0hYUkRIdjNISmJXWm1kM1ZJcHFHR2syaXRYaFZfeDhYaHAzMHVnTnU0TDhEV0tLa3pCUHlaSVlrMWxtV3ZyNi1mcERpSzI1U2JTcjZBcHdyRDA1TjVYNzE1V0N0SnpWQXJ6Um45Uk8ydC1lUkQtOG0tR1FKbkpxTDl5YjRJM2xqSURhM2dVeUdWZFlDaHpDZHRUbGJ6OE1YV0dhUWtsNU1wT3lwRnJERGp6Um50LVd3SnFCSklQWXVDOWZXdlJlSmZhQ0piLVpDZ2RBQnZmWnZfR21NS2FhcDh2TWxGVHdsVQ?oc=5">Why Brookfield is betting $1.7 billion on PGP Glass, and how AI could transform its global business - Livemint</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMi4AFBVV95cUxPekNmckpuUGl3Rmc0ekZsbTNiTWRBYW9fbFYzUzhDVnZyRUxJel9uVC1wbHc1aDRMWkxtT2RkRGducHczbXUwYmY0YmI0c0pqWjFJR3V2cURjYmVnZGh1RFVCOGtYa2tuMXZVLURrZVhVQXNQamU5eTFqMVRlOVpwelVuVXFkQWE3VDl1c2g1T0I0REZ5U2tJV3VvZS1KbFJKbkRZYnp1dTI0a19Jdi10R0JmWmZtTXcxRzRhQWwtSVNKVFBBZzdZdDdXYTgzR0RYbUgyMHM4TDVPM3lndEJreNIB5gFBVV95cUxNSWhzd1FkMTZUOGpqNW1FekxUOFRzX3FOaTN5LWkwcjNuUDdIWmxTVmo2eVdHcXI4ZTZXSkp6eHB2REhsMklIU1Z2dGRoNmJLdkZnZm5zWFB5MmRmSW5uV3I0ZXE1NjlESWxaUUVndV9UQk8wd2lEMFpsZHVHTXJ4MjBqeFhRWnBPQzhFNDRVVG1BQ21vTTUxVXJiVkJPMlFTOUpaQ1JuQXlaSjU4SWFELWxGblJyd0l3Sk9mcFQ2ZlI0cnVILXVEOGZxNVRPdWZVU2RaVTBnengyVzlqUVpOU1ZQNVdFdw?oc=5">Hexaware’s new chief charts 90-day reset, eyes AI growth, big-ticket deals - The Economic Times</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMioAFBVV95cUxOX0pxVUNINE9fR2NDa3Y0N01RT2ItQW5jMXpaNWhQUlFsYm1aSEFpTFRTYVpHOWc4c0JFUmQyUHd0RnZxN3BXdFpXb1VmZXBjTXpXLXdObkl1aV9UX2RoRmJwTEdZdDRkWktXdTZ2aFp3OHA1dlIxUGFOMGxwbGNxaWNrX0IyazhuNC1zY01qN0t4UnZwR0pCN1YzMEFWVGVT?oc=5">Asia’s Next Supercycle Goes Beyond AI - Morgan Stanley</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMizwFBVV95cUxPM2pnZFZfMFJrNTcxM0dieEo3aW1CYV9kbGxuTDhmZi11NjFoU0JkV2liSy1YcUdjMzc1TTNGNU9tV3d2QmhFMGVTVHdNWkNOcWw5N3lmYjRFTC1nb3haUTV2Yl84aTJ5YzdxaFlGbVNoYWRPTGktUGU0azZQY0swR0lZOUdkanlkXzFDR1ZHWU4zOHREYzBJSml4QTFWYWpHMTM0ODE0WEtoS2hYZm9EOEg2a3NsNXBjeUFvVjlBeFVKNnVnNC1tLVZ1MDJDcGc?oc=5">JPMorgan's 8,200 S&P 500 target for 2027 sits below peers as Fed risk tempers AI upside - investingLive</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxOeE9xVmtDT2FkVmdHZTZzZW9jNzUyczNtQWhRSFQwUVpyNzJfRVRZTHpRLS1nWjBTeU5mU2JmVkgwOGpCT1dNZFgySUdhTXhXRXk3anVidzQteHl1a2lycDlEU3JOQjIwT0JFSWI2YzFUQVkxWjc0TUJhREx5VHRQcGt3Z3dkUkVOWFlQd0ZGMkw?oc=5">AI Growth and Disruption Shape Europe’s Tech Outlook - Morgan Stanley</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE5qMVZ1UGY3WldkLWRuOEIwLWZjS0lRZjRSQ20zNUU1WXV4MEN2azZwTzNvdENhUGJTclJfX2lmdS1JRUVvZjBhVWlRTGJTTml0UzJZZHp3T1lDbGRXbHBRdTF5ZmhEUjgwemVOZFRoOUNJeVJUb3c?oc=5">JPMorgan Projects $450 Billion AI Bond Surge in 2027 as Spending Growth Nears Peak - BigGo Finance</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMitwFBVV95cUxPRUtmWTBCQ1NWTURsanA5ck4ya2dtM2Q1ZVp2QWxiUUZLRHMtT0dFeER4MnNSNmVWTFFmTk1VQWNCY2Vuc3hibDBQYzZXbENWTWZhSDYzLXRXQmIzSzRWUE9EM1hFck1NdXoxRnB1RUw4SVNFMkVmSm05TE4xYlNPSF9hZGIzY3RDcjBlOWZ1ZHlvZVZpclpqLUFHajhFNUFCWUNUcEotZ3hOYU54U0pMdFJCQ0kzZkE?oc=5">Banks Rush to Fight AI Threats and Risk More Outages - Bloomberg.com</a> <span class="src-name">Google News</span></li>
+    
+      <li><a href="https://news.google.com/rss/articles/CBMiuwFBVV95cUxPQmNUM25BUmJyUldRcDl4SDh2SzFnRGVaYXhfY2NERkdCaHdQWWpqdFJCNXZ0VVYxQVRDSG15WFBwSWZ6UENab3hDeV9UVnp4ekh4aTRHc0M5Z0kzYkx0ZV9yTmlSd05Ba3FNWHVvbHB1Y2FtYkxaRTQ4WlRsTi1Jb1VsQW5fU3hLbTdxWFJwVXlnUVItdWs1UmVfd3cxaHFReHNCZzhVWExLVS1naXQ1THhrOTFBSml0Sl9V?oc=5">Crypto SWOT: Hyundai Card and JPMorgan are testing AI-driven corporate payments on the blockchain - Kitco</a> <span class="src-name">Google News</span></li>
+    
+    </ul>
+  </div>
+
+  <div class="footer">Healthcare AI Weekly by Greg Harrison</div>
+</div>
+
+<!-- Floating "Let's Talk AI" Button -->
+<div class="fab-container">
+  <div class="fab-label" onclick="document.getElementById('fab-btn').click()">Let's Talk AI</div>
+  <button class="fab-button" id="fab-btn" aria-label="Let's Talk AI" onclick="window.location.href='mailto:gharrison@guidehouse.com?subject='+encodeURIComponent('Healthcare AI Weekly - Let\'s Talk AI')+'&body='+encodeURIComponent('Hi Greg,\n\nI came across Healthcare AI Weekly and I\'d love to connect on AI in healthcare.\n\nSpecifically, I\'m interested in:\n- \n\nBest,\n')">
+    <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+  </button>
+</div>
+</body>
+</html>
