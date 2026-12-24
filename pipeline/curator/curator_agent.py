@@ -61,6 +61,10 @@ Below are all articles collected this week. Select, rank, and annotate the ones 
 
 {articles_text}
 
+# WHAT YOU KNOW AND WHAT YOU DO NOT
+
+For most articles you have only the headline. You have not read the story. Write from the headline and never describe what the article "found", "shows" or "details" beyond it. Do not fill the gap with how a product works, why a company acted, who was involved, contract terms, or numbers. Be as blunt as you like about what it means, but make plain that the view is yours ("My read is...", "I would ask...") and put it as advice or a question, not as news. A story with little source detail should simply be shorter. Every issue is fact-checked line by line against these articles after you write it.
+
 # YOUR OUTPUT
 
 CRITICAL: Do not use em dashes (the -- or \u2014 character) anywhere in your output. Not in headlines, not in summaries, not in the editorial summary, not anywhere. Use periods, commas, colons, or semicolons instead.
@@ -79,7 +83,7 @@ Return a single JSON object with this exact structure. No markdown fencing, just
         "risk_angle": "Downside or contrarian take, or null if not applicable",
         "consulting_signal": "Why a client might ask about this, or null",
         "connections": ["ids of related articles this week"],
-        "deep_dive_notes": "Extended analysis for the HTML doc, 200-400 words",
+        "deep_dive_notes": "Extended analysis for the HTML doc, 120-300 words. Shorter when the source is only a headline",
         "email_summary": "Give the reader everything they need to know in 2-3 sentences. Include key numbers, names, and data points. The headline hooks, this delivers the substance. Be concise but complete."
       }}
     ],
@@ -91,7 +95,7 @@ Return a single JSON object with this exact structure. No markdown fencing, just
         "headline": "What happened in general AI",
         "source_article": {{"id": "id", "title": "title", "source": "source", "url": "url"}},
         "one_liner": "Quick hit for the email",
-        "explainer": "Deeper educational content for the HTML doc, 150-300 words"
+        "explainer": "Deeper educational content for the HTML doc, 100-250 words"
       }}
     ]
   }},

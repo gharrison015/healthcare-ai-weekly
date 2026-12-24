@@ -13,9 +13,12 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from qc.fact_check import text_fields
+
 MIN_TOP_STORIES = 3
 MIN_STORIES = 6
-OWN_HOSTS = ("https://healthcareaibrief.com", "https://www.healthcareaibrief.com")
+OWN_LINKS = ("https://healthcareaibrief.com", "https://www.healthcareaibrief.com",
+             "https://www.linkedin.com/in/greg-harrison015/")
 
 
 def words(text):
@@ -39,6 +42,10 @@ def check(date_str, curated, raw, qc_report, email_html, page_html):
     if not (curated.get("editorial_summary") or "").strip():
         errors.append("no editorial summary")
 
+    for name, container, key in text_fields(curated):
+        if "\u2014" in container[key]:
+            errors.append(f"em dash in {name}")
+
     known = {a["url"] for a in raw.get("articles", [])}
     headlines = [s.get("headline", "") for s in stories]
     for h in {h for h in headlines if headlines.count(h) > 1}:
@@ -53,11 +60,9 @@ def check(date_str, curated, raw, qc_report, email_html, page_html):
                 errors.append(f"{name} is missing: {h}")
         if re.search(r"\{\{|\{%|\bundefined\b|>\s*None\s*<", page):
             errors.append(f"{name} has unfilled template text")
-        if "\u2014" in text:
-            errors.append(f"{name} has an em dash")
     for link in re.findall(r'href="(http[^"]+)"', email_html):
         link = html.unescape(link)
-        if link not in known and not link.startswith(OWN_HOSTS):
+        if link not in known and not link.startswith(OWN_LINKS):
             errors.append(f"email has an unknown link: {link[:100]}")
     return errors
 

@@ -67,6 +67,8 @@ def test_gate_blocks_unchecked_changed_or_thin_issues():
     run = lambda **k: gate.check(**{**dict(date_str="2026-12-25", curated=good, raw=raw, qc_report=report,
                                            email_html=page, page_html=page), **k})
     assert run() == []
+    assert run(email_html=page + '<a href="https://www.linkedin.com/in/greg-harrison015/">me</a>') == []
+    assert run(curated={**good, "editorial_summary": "One \u2014 two"})
     assert run(qc_report={})
     assert run(qc_report={"passed": True, "issue": {}})
     assert run(date_str="2026-12-18")
