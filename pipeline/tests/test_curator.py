@@ -60,3 +60,16 @@ def test_validate_curated_output_passes_valid():
     }
     errors = validate_curated_output(output, guardrails)
     assert len(errors) == 0
+
+
+def test_request_json_retries_truncated_reply():
+    from unittest.mock import MagicMock
+    from curator.curator_agent import request_json
+    def reply(text):
+        message = MagicMock()
+        message.content = [MagicMock(text=text)]
+        return message
+    client = MagicMock()
+    final = client.messages.stream.return_value.__enter__.return_value.get_final_message
+    final.side_effect = [reply('{"a": "cut o'), reply('```json\n{"a": 1}\n```')]
+    assert request_json(client, "p") == {"a": 1}

@@ -124,6 +124,31 @@ def validate_curated_output(output, guardrails):
 
     return errors
 
+MODEL = "claude-sonnet-4-6"
+# A full issue runs to about 16k tokens, so leave plenty of headroom.
+MAX_TOKENS = 40000
+
+def request_json(client, prompt, attempts=3):
+    """Ask Claude for a JSON object, retrying truncated or malformed replies."""
+    for attempt in range(1, attempts + 1):
+        # Streaming, because the SDK refuses long non-streaming requests.
+        with client.messages.stream(
+            model=MODEL,
+            max_tokens=MAX_TOKENS,
+            messages=[{"role": "user", "content": prompt}],
+        ) as stream:
+            response = stream.get_final_message()
+        text = response.content[0].text.strip() if response.content else ""
+        if text.startswith("```"):
+            text = text.split("\n", 1)[-1].removesuffix("```")
+        print(f"Curator reply: {response.usage.output_tokens} tokens, stop_reason={response.stop_reason}")
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError as e:
+            print(f"::warning title=Curator::attempt {attempt} returned bad JSON: {e}")
+            if attempt == attempts:
+                raise
+
 def run_curator(raw_data_path, output_path, persona_path="curator/persona.md",
                 guardrails_path="curator/guardrails.json", feedback_path="curator/feedback.md",
                 delta_path=None):
@@ -150,36 +175,14 @@ def run_curator(raw_data_path, output_path, persona_path="curator/persona.md",
     prompt = build_curator_prompt(articles, persona, guardrails, feedback, delta)
 
     client = Anthropic()
-    response = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=16000,
-        messages=[{"role": "user", "content": prompt}],
-    )
-
-    response_text = response.content[0].text.strip()
-    if response_text.startswith("```"):
-        response_text = response_text.split("\n", 1)[1]
-        if response_text.endswith("```"):
-            response_text = response_text[:-3]
-
-    curated = json.loads(response_text)
+    curated = request_json(client, prompt)
 
     validation_errors = validate_curated_output(curated, guardrails)
     if validation_errors:
         print(f"Validation warnings: {validation_errors}")
         print("Re-running curator with correction prompt...")
         correction = prompt + f"\n\nYour previous output had these issues: {validation_errors}\nPlease fix them and return corrected JSON."
-        response = client.messages.create(
-            model="claude-sonnet-4-6",
-            max_tokens=16000,
-            messages=[{"role": "user", "content": correction}],
-        )
-        response_text = response.content[0].text.strip()
-        if response_text.startswith("```"):
-            response_text = response_text.split("\n", 1)[1]
-            if response_text.endswith("```"):
-                response_text = response_text[:-3]
-        curated = json.loads(response_text)
+        curated = request_json(client, correction)
 
     curated["issue_date"] = raw_data.get("collection_date", "")
     curated["week_range"] = raw_data.get("week_range", "")
