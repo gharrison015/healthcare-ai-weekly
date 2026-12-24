@@ -2,13 +2,24 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 def compute_date_range(date_str):
     end_date = datetime.strptime(date_str, "%Y-%m-%d")
     start_date = end_date - timedelta(days=7)
     display = f"{start_date.strftime('%B %d')} - {end_date.strftime('%B %d, %Y')}"
     return start_date.strftime("%Y-%m-%d"), end_date.strftime("%Y-%m-%d"), display
+
+# A normal week yields well over 100. Fewer than this means collection broke,
+# so fail (and alert) instead of mailing a thin issue.
+MIN_ARTICLES = 30
+
+def backfill_end(date_str, now=None):
+    """End of the news window for a past issue (noon UTC on its Friday), or
+    None when date_str is today or later and live feeds should be used."""
+    now = now or datetime.now(timezone.utc)
+    issue = datetime.strptime(date_str, "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+    return issue if issue.date() < now.date() else None
 
 def get_data_paths(date_str):
     return {
@@ -29,8 +40,10 @@ def run_collector(date_str, paths):
     from collector.rss_collector import collect_rss
     from collector.filters import deduplicate_articles
 
-    articles = collect_rss("collector/sources.json")
+    articles = collect_rss("collector/sources.json", end=backfill_end(date_str))
     articles = deduplicate_articles(articles)
+    if len(articles) < MIN_ARTICLES:
+        raise RuntimeError(f"only {len(articles)} articles collected, expected at least {MIN_ARTICLES}")
 
     start, end, display = compute_date_range(date_str)
     raw_data = {

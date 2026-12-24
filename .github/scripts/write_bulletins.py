@@ -175,8 +175,8 @@ def archive_old_bulletins() -> int:
     return moved
 
 
-def write_body_with_claude(candidate: dict, lead_url: str, lead_title: str) -> tuple[str, str]:
-    """Call Claude Haiku to produce (headline, body) for the bulletin."""
+def write_body_with_claude(candidate: dict, lead_url: str, lead_title: str) -> tuple[str, str] | None:
+    """Call Claude Haiku to produce (headline, body), or None if off topic."""
     from anthropic import Anthropic
 
     client = Anthropic()
@@ -196,7 +196,9 @@ def write_body_with_claude(candidate: dict, lead_url: str, lead_title: str) -> t
 
     prompt = f"""You are the Healthcare AI Weekly bulletin writer. Your voice: direct, confident healthcare AI consultant. No em dashes ever. No marketing fluff.
 
-Write ONE bulletin about the event below. Output must be a JSON object with two string fields: `headline` and `body`.
+First decide whether this belongs in the newsletter. It qualifies only if it reports a concrete event (launch, deal, funding, regulation, study, outage, breach, policy change) that matters to healthcare AI, or a major move by a leading AI vendor that health systems use or buy from. Opinion posts, personal complaints, jokes, hobby projects, and stories that only mention an AI company in passing do NOT qualify. If it does not qualify, respond with {{"skip": "short reason"}} and nothing else.
+
+Otherwise write ONE bulletin about the event below. Output must be a JSON object with two string fields: `headline` and `body`.
 
 - headline: 8-14 words, hook style, present tense, no clickbait
 - body: 3-5 sentences. Lead with what happened. Then why it matters specifically for healthcare AI (clinical workflows, EHR, value-based care, consulting implications, vendor landscape). Never fabricate facts not present in the context below. Do not repeat the headline.
@@ -216,6 +218,9 @@ Respond with ONLY a JSON object, no other text."""
     if raw.startswith("```"):
         raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.MULTILINE)
     parsed = json.loads(raw)
+    if parsed.get("skip"):
+        print(f"off topic: {lead_title[:80]} ({parsed['skip']})")
+        return None
     return parsed["headline"].strip(), parsed["body"].strip()
 
 
@@ -279,10 +284,13 @@ def main() -> int:
             continue
 
         try:
-            headline, body = write_body_with_claude(candidate, lead_url, lead_title)
+            result = write_body_with_claude(candidate, lead_url, lead_title)
         except Exception as e:
             print(f"skip {slug} — claude call failed: {e}")
             continue
+        if result is None:
+            continue
+        headline, body = result
 
         timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         metrics = candidate.get("metrics", {})

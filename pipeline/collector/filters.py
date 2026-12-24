@@ -1,6 +1,6 @@
 from difflib import SequenceMatcher
 
-TIER_PRIORITY = {"core": 0, "policy": 1, "funding": 2, "tech": 3, "general_ai": 4, "catch_all": 5}
+TIER_PRIORITY = {"core": 0, "policy": 1, "funding": 2, "tech": 3, "general_ai": 4, "catch_all": 5, "consulting": 1}
 
 def fuzzy_title_match(title_a, title_b, threshold=0.65):
     a = title_a.lower().strip()

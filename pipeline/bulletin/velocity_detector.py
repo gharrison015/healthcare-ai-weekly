@@ -36,10 +36,12 @@ KNOWN_ENTITIES = [
 
 def extract_entities(text):
     """Extract company/product names and key terms from text."""
-    text_lower = text.lower()
+    text_lower = text.lower().replace("chatgpt", "chat gpt")
     found = set()
     for entity in KNOWN_ENTITIES:
-        if entity in text_lower:
+        # Whole words only: plain substring matching tagged "they" as EY
+        # and "metadata" as Meta.
+        if re.search(rf"(?<![a-z0-9]){re.escape(entity)}(?![a-z0-9])", text_lower):
             found.add(entity)
     # Extract hashtag topics
     hashtags = re.findall(r"#(\w+)", text)

@@ -50,7 +50,7 @@ concurrency:
 jobs:
   newsletter:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
 
     steps:
       - name: Checkout repo
@@ -124,13 +124,17 @@ jobs:
             echo "$NOW_STR — Friday, after 04:00 ET, issue $DATE not yet published. Sending."
           fi
 
+      # Step limits sit well under the job limit: a step that times out counts
+      # as a failure, while a job that times out only counts as cancelled.
       - name: Run collector
         if: steps.guard.outputs.skip != 'true'
+        timeout-minutes: 8
         working-directory: pipeline
         run: python pipeline.py --date ${{ steps.date.outputs.date }} --stage collector
 
       - name: Run curator
         if: steps.guard.outputs.skip != 'true'
+        timeout-minutes: 20
         working-directory: pipeline
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -200,7 +204,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Notify on failure
-        if: failure()
+        if: failure() || cancelled()
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ISSUE_DATE: ${{ steps.date.outputs.date }}
