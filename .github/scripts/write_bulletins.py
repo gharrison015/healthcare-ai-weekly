@@ -31,6 +31,7 @@ CONTENT_DIR = REPO_ROOT / "content"
 BULLETINS_DIR = CONTENT_DIR / "bulletins"
 ARCHIVE_DIR = BULLETINS_DIR / "archive"
 MANIFEST_PATH = CONTENT_DIR / "manifests" / "bulletins.json"
+REMOVED_PATH = CONTENT_DIR / "removed_sources.json"
 CANDIDATES_PATH = PIPELINE_DIR / "data" / "bulletins" / "_candidates.json"
 
 MAX_BULLETINS_PER_RUN = 2
@@ -130,8 +131,10 @@ def load_existing_slugs() -> set[str]:
 
 
 def load_existing_source_urls() -> set[str]:
-    """Return the set of source URLs already represented in active bulletins."""
+    """Source URLs in active bulletins, plus ones removed from the site by hand."""
     urls: set[str] = set()
+    if REMOVED_PATH.exists():
+        urls.update(json.loads(REMOVED_PATH.read_text(encoding="utf-8"))["source_urls"])
     if not BULLETINS_DIR.exists():
         return urls
     for p in BULLETINS_DIR.glob("*.json"):
@@ -275,7 +278,7 @@ def main() -> int:
             continue
         lead_url, source_name, lead_title = lead
         if lead_url in existing_urls:
-            print(f"skip {candidate.get('topic_key')} — source URL already bulletined")
+            print(f"skip {candidate.get('topic_key')} — source URL already bulletined or removed")
             continue
         slug_seed = f"{candidate.get('topic_key','')}-{lead_title}"
         slug = slugify(slug_seed)

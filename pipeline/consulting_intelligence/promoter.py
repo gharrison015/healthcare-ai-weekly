@@ -263,6 +263,15 @@ def _append_to_manifest(consulting_dir: str, new_entry: dict) -> None:
         json.dump(manifest, f, indent=2)
 
 
+def load_removed_urls(consulting_dir: str) -> set:
+    """Source URLs taken off the site by hand (content/removed_sources.json)."""
+    path = os.path.join(consulting_dir, "..", "removed_sources.json")
+    if not os.path.isfile(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return set(json.load(f)["source_urls"])
+
+
 def promote_bulletins(
     bulletins_dir: str,
     consulting_dir: str,
@@ -282,6 +291,9 @@ def promote_bulletins(
         for u in e.raw.get("aliased_urls", []) if e.raw else []:
             if u:
                 existing_urls.add(u)
+
+    # Entries removed by hand must not come back on the next run.
+    existing_urls |= load_removed_urls(consulting_dir)
 
     promotions = []
     for bulletin in bulletins:
