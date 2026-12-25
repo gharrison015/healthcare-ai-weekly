@@ -1,8 +1,8 @@
 {
   "firm": "Anthropic",
-  "headline": "Claude experiences major outage affecting multiple AI platforms simultaneously",
-  "summary": "Anthropic's Claude service went down in a significant outage that also affected OpenAI's ChatGPT and other AI platforms, raising questions about infrastructure resilience across the sector. For healthcare organizations integrating Claude into clinical decision support, documentation automation, or EHR workflows, this incident underscores the operational risks of depending on third-party AI services without robust fallback protocols. Healthcare systems must now evaluate whether their AI vendor contracts include uptime guarantees, redundancy options, and incident communication standards. This outage demonstrates that healthcare AI deployment requires the same disaster recovery planning applied to mission-critical infrastructure like imaging systems or lab ordering platforms.",
-  "so_what": "Anthropic's Claude service went down in a significant outage that also affected OpenAI's ChatGPT and other AI platforms, raising questions about infrastructure resilience across the sector. For healthcare organizations integrating Claude into clinical decision support, documentation automation, or EHR workflows, this incident underscores the operational risks of depending on third-party AI services without robust fallback protocols.",
+  "headline": "Claude models hit by outage lasting nearly three hours",
+  "summary": "Anthropic reported elevated errors for several Claude models on September 3, affecting claude.ai, its API, Claude Code and Claude Cowork. It first posted the problem at 13:26 UTC and said the impact ended at 16:16 UTC.",
+  "so_what": "Health systems should ask AI vendors about uptime guarantees, fallback models and how they communicate during incidents.",
   "relevance": "healthcare_direct",
   "source_url": "https://status.claude.com/incidents/461yvfrzpwtt",
   "published_date": "2026-09-03",

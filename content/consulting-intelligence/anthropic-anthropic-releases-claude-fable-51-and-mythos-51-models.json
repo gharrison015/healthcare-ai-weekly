@@ -1,8 +1,8 @@
 {
   "firm": "Anthropic",
-  "headline": "Anthropic releases Claude Fable 5.1 and Mythos 5.1 models",
-  "summary": "Anthropic announced Claude Fable 5.1 and Claude Mythos 5.1, marking a significant update to its Claude model lineup. For healthcare AI implementation, these releases carry implications for clinical decision support systems and EHR integration workflows that depend on model stability and performance. The velocity of discussion across developer communities suggests early adoption testing is underway, which matters for healthcare organizations evaluating Claude for compliance-heavy use cases like documentation automation and clinical note analysis. Vendors building on Anthropic's models should assess whether these versions address prior performance concerns and how they affect production deployments in regulated healthcare environments.",
-  "so_what": "Anthropic announced Claude Fable 5.1 and Claude Mythos 5.1, marking a significant update to its Claude model lineup. For healthcare AI implementation, these releases carry implications for clinical decision support systems and EHR integration workflows that depend on model stability and performance.",
+  "headline": "Anthropic releases Claude Fable 5.1 and Mythos 5.1",
+  "summary": "Anthropic released Claude Fable 5.1 and Claude Mythos 5.1, which it describes as the same model with different levels of safeguards. Fable 5.1 is generally available. Mythos 5.1 is limited to approved organizations, including through a verification program for life sciences.",
+  "so_what": "Provider organizations will get Fable 5.1. Life sciences groups that need fewer restrictions have to apply for access.",
   "relevance": "healthcare_direct",
   "source_url": "https://www.anthropic.com/claude-fable-and-mythos-5-1",
   "published_date": "2026-09-01",
