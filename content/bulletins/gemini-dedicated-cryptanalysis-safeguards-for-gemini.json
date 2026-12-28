@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-28T14:30:12Z",
+  "slug": "gemini-dedicated-cryptanalysis-safeguards-for-gemini",
+  "headline": "Google adds cryptanalysis safeguards to Gemini models",
+  "body": "Google is rolling out restrictions on its latest Gemini models (Carbon and Neon) to prevent use in breaking widely used cryptographic schemes, following a December NSA advisory urging accelerated migration to post-quantum encryption. The company says it will update its Generative AI Prohibited Use Policy to explicitly ban using its models to reduce the security of widely used cryptography. Healthcare organizations increasingly rely on cloud infrastructure and digital systems secured by cryptography; the safeguards are intended to keep Gemini from being used to break widely used cryptographic schemes. Developers and researchers can still use Gemini for defensive security work, including porting code to post-quantum cryptography and educational cryptanalysis study. Google acknowledges the guardrails may occasionally cause false refusals and plans to refine them over time.",
+  "source_url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+  "source_name": "Deepmind",
+  "velocity_score": 73,
+  "verification": "confirmed",
+  "verified_sources": [
+    "hackernews",
+    "newsdata"
+  ],
+  "tags": [
+    "gemini"
+  ]
+}
