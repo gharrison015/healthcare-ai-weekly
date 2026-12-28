@@ -22,6 +22,8 @@ Report a problem when the bulletin:
 
 Do NOT report opinion a reader will plainly take as the writer's view, well-known background (for example, that Epic is a major EHR vendor), or tone and style.
 
+Also decide whether the story belongs here. It does if it reports a concrete event in healthcare AI, or a product, policy, deal or safety move by a major AI vendor itself. It does not if it is mainly about one person's remarks or social media posts and the reaction to them, an opinion piece, gossip, or a hobby project. If it does not belong, report exactly one problem, with field "topic", an empty quote and an empty replacement.
+
 For each problem give:
 - field: "headline" or "body";
 - quote: the shortest run of words that has to change, copied character for character. For a headline, quote the whole headline;

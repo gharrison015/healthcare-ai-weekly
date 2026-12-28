@@ -54,6 +54,11 @@ def test_correction_that_cannot_be_placed_is_not_published(monkeypatch):
     assert verify.check_bulletin(None, DRAFT, ARTICLE) is None
 
 
+def test_story_that_does_not_belong_is_not_published(monkeypatch):
+    checker(monkeypatch, [{"field": "topic", "quote": "", "why": "one person's posts", "replacement": ""}])
+    assert verify.check_bulletin(None, DRAFT, ARTICLE) is None
+
+
 @pytest.fixture
 def wb(tmp_path, monkeypatch):
     spec = importlib.util.spec_from_file_location("write_bulletins", REPO / ".github/scripts/write_bulletins.py")
@@ -107,3 +112,12 @@ def test_run_goes_red_when_every_claude_call_fails(wb, monkeypatch):
     assert wb.main() == 1
     assert published(wb) == []
     assert json.loads(wb.REJECTED_PATH.read_text()) == {}
+
+
+def test_writer_is_told_which_stories_were_already_turned_down(wb, monkeypatch):
+    items = [{"title": t, "url": f"https://example.com/{t}"} for t in ("First", "Second")]
+    wb.CANDIDATES_PATH.write_text(json.dumps([{"topic_key": "acme", "representative_items": items}]))
+    told = []
+    monkeypatch.setattr(wb, "draft_bulletin", lambda c, a, u, turned_down: told.append(list(turned_down)))
+    wb.main()
+    assert told == [[], ["First"]]

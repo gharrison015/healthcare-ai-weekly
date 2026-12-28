@@ -54,7 +54,7 @@ ARCHIVE_AFTER_DAYS = 7
 LOW_SIGNAL_DOMAINS = (
     "reddit.com", "www.reddit.com", "old.reddit.com",
     "twitter.com", "x.com",
-    "news.ycombinator.com", "youtube.com", "youtu.be",
+    "news.ycombinator.com", "youtube.com", "youtu.be", "zerohedge.com",
 )
 
 
@@ -212,11 +212,17 @@ DRAFT_SCHEMA = {
 }
 
 
-def draft_bulletin(client, article: dict, url: str) -> dict | None:
+def draft_bulletin(client, article: dict, url: str, turned_down: list[str]) -> dict | None:
     """Write {"headline", "body"} from the article text, or None if off topic."""
+    turned_down_text = "\n".join(f"- {t}" for t in turned_down) or "none"
     prompt = f"""You are the Healthcare AI Weekly bulletin writer. Your voice: direct, confident healthcare AI consultant. No em dashes ever. No marketing fluff.
 
-First decide whether the article below belongs in the newsletter. It qualifies only if it reports a recent, concrete event (launch, deal, funding, regulation, study, outage, breach, policy change) that matters to healthcare AI, or a major move by a leading AI vendor that health systems use or buy from. Opinion posts, personal complaints, jokes, hobby projects, stock news, and stories that only mention an AI company in passing do NOT qualify. Neither does a page that is not a full article (a paywall, an error or a login page). If it does not qualify, put a short reason in `skip` and leave the other fields empty.
+First decide whether the article below belongs in the newsletter. It qualifies only if it reports a recent, concrete event (launch, deal, funding, regulation, study, outage, breach, policy change) that matters to healthcare AI, or a major move by a leading AI vendor that health systems use or buy from. Opinion posts, one person's remarks or social media posts and the reaction to them, personal complaints, jokes, hobby projects, stock news, and stories that only mention an AI company in passing do NOT qualify. Neither does a page that is not a full article (a paywall, an error or a login page). If it does not qualify, put a short reason in `skip` and leave the other fields empty.
+
+Today is {datetime.now(timezone.utc):%B %d, %Y}. Do not turn an article down because its date or the products it names are unfamiliar to you.
+
+These stories were already turned down. The same story from another site does not qualify either:
+{turned_down_text}
 
 Otherwise leave `skip` empty and write ONE bulletin:
 
@@ -296,6 +302,7 @@ def main() -> int:
 
     new_entries: list[dict] = []
     drafts = errors = 0
+    turned_down: list[str] = []
 
     for candidate in candidates[:MAX_BULLETINS_PER_RUN + 3]:  # scan a few extras to find credible leads
         topic = candidate.get("topic_key", "")
@@ -315,7 +322,7 @@ def main() -> int:
             drafts += 1
             now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             try:
-                draft = draft_bulletin(client, article, lead_url)
+                draft = draft_bulletin(client, article, lead_url, turned_down)
                 checked = draft and check_bulletin(client, draft, article)
             except Exception as e:
                 errors += 1
@@ -325,6 +332,7 @@ def main() -> int:
                 if draft:
                     print("  did not pass the fact check, not published")
                 rejected[lead_url] = now
+                turned_down.append(lead_title)
                 continue
 
             metrics = candidate.get("metrics", {})
