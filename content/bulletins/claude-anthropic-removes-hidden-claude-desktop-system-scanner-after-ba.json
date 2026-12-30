@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-30T23:05:33Z",
+  "slug": "claude-anthropic-removes-hidden-claude-desktop-system-scanner-after-ba",
+  "headline": "Anthropic removes system scanner from Claude Desktop after privacy backlash",
+  "body": "Anthropic disabled a device-fingerprinting component called Umber Finch in Claude Desktop for Windows and macOS after a researcher discovered it collected over 120 data points including device identifiers, security software configurations, and user activity metrics. The company said the scanner was part of a limited test to identify account resellers and did not access user chats. For healthcare organizations deploying Claude through desktop clients, this incident raises questions about what system telemetry Anthropic collects and how data governance policies are enforced across clinical environments, particularly in regulated settings where detailed device fingerprinting could create compliance concerns.",
+  "source_url": "https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/",
+  "source_name": "Bleepingcomputer",
+  "velocity_score": 100,
+  "verification": "confirmed",
+  "verified_sources": [
+    "hackernews",
+    "newsdata"
+  ],
+  "tags": [
+    "claude"
+  ]
+}

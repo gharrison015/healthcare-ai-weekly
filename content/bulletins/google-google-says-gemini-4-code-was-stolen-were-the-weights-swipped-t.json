@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-30T23:05:40Z",
+  "slug": "google-google-says-gemini-4-code-was-stolen-were-the-weights-swipped-t",
+  "headline": "Google confirms theft of Gemini 4 code from testing environment on December 24-25",
+  "body": "Google's security leadership disclosed on December 29 that an attacker exploited an employee credential vulnerability to access a standalone cloud testing environment and steal code from Gemini 4 Hydrogen and Gemini 4 Carbon versions on Christmas Eve and Christmas Day. Google has not confirmed whether model weights were also stolen, but it said there are no signs of model tampering or unauthorized access to customer, user, or training data. For health systems evaluating or deploying Google's AI models for clinical workflows and EHR integration, the incident raises questions about the security of proprietary model code and whether safeguards protecting sensitive healthcare applications remain intact. The breach underscores that even vendors with sophisticated security infrastructure remain vulnerable to credential-based attacks, a risk factor health IT teams should weigh during vendor selection and ongoing security assessments.",
+  "source_url": "https://thenewstack.io/google-gemini-code-theft/",
+  "source_name": "Thenewstack",
+  "velocity_score": 95,
+  "verification": "confirmed",
+  "verified_sources": [
+    "hackernews",
+    "newsdata"
+  ],
+  "tags": [
+    "google"
+  ]
+}
