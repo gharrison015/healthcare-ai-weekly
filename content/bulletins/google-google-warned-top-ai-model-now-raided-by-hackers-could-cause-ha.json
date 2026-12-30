@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-30T17:23:36Z",
+  "slug": "google-google-warned-top-ai-model-now-raided-by-hackers-could-cause-ha",
+  "headline": "Google confirms hackers stole Gemini AI model code over Christmas",
+  "body": "Google's DeepMind disclosed that attackers breached a testing environment and copied software code for two AI models, Gemini 4 Hydrogen and Gemini 4 Carbon, over the Christmas period. The company has not confirmed whether model weights were stolen, which would allow replication without safeguards. Google's own safety report warned that Carbon, without its protective filters, could give \"low to medium-resourced actors\" enough help in developing a biological weapon to create additional expected harm at \"a severe scale\", and it gave similar warnings about the model's capacity to help execute \"high impact cyber attacks\". For healthcare AI systems, this incident raises critical questions about the security of frontier models that could be adapted for clinical use and the adequacy of safeguards protecting powerful AI capabilities from misuse.",
+  "source_url": "https://www.abc.net.au/news/2026-12-30/stolen-google-gemini-ai-hydrogen-carbon-codes-warning/107545856",
+  "source_name": "Abc",
+  "velocity_score": 100,
+  "verification": "confirmed",
+  "verified_sources": [
+    "hackernews",
+    "newsdata"
+  ],
+  "tags": [
+    "google"
+  ]
+}
