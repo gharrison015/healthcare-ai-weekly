@@ -1,0 +1,17 @@
+{
+  "timestamp": "2027-01-01T23:00:04Z",
+  "slug": "claude-anthropic-admits-sharing-claude-users-chat-titles-and-location",
+  "headline": "Anthropic shared Claude users' chat titles and location data with fraud vendor",
+  "body": "Anthropic disclosed that it unintentionally sent chat titles, project names, and in some cases mobile location data to Sift, a fraud detection vendor. The affected period for Claude on the web and Desktop ran from June 2024 to December 2026, while the location data involved mobile app versions released between September 2025 and July 2026. Chat titles could contain word-for-word user prompts, creating privacy risk even though full conversations were not shared. The incident affected Claude web and desktop products but not the API or cloud deployments through AWS, Google, or Microsoft. For health systems evaluating Claude for clinical documentation, EHR integration, or patient-facing applications, this incident raises questions about data handling practices and vendor access to potentially sensitive healthcare information in prompts.",
+  "source_url": "https://securityaffairs.com/206990/cyber-crime/anthropic-admits-sharing-claude-users-chat-titles-and-location-data-with-fraud-detection-vendor.html",
+  "source_name": "Securityaffairs",
+  "velocity_score": 100,
+  "verification": "confirmed",
+  "verified_sources": [
+    "hackernews",
+    "newsdata"
+  ],
+  "tags": [
+    "claude"
+  ]
+}

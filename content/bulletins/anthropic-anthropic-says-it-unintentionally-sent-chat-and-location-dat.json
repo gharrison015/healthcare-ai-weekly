@@ -1,0 +1,17 @@
+{
+  "timestamp": "2027-01-01T23:00:18Z",
+  "slug": "anthropic-anthropic-says-it-unintentionally-sent-chat-and-location-dat",
+  "headline": "Anthropic sent Claude chat and location data to fraud vendor for two years",
+  "body": "Anthropic admitted to unintentionally sending Claude chat titles, location data, and webpage addresses to Sift, a third-party fraud prevention platform, over periods between June 2024 and December 2026. The data sharing affected all Claude plan tiers on the web and desktop apps, with chat titles sometimes quoting user prompts word-for-word. For healthcare systems evaluating Claude for clinical documentation, EHR integration, or sensitive care workflows, this disclosure raises questions about data residency controls, vendor access to prompt content, and whether Anthropic's upcoming privacy audit addresses the specific safeguards required for protected health information. Anthropic says Sift assured it the data was not used for training and is working to have it deleted.",
+  "source_url": "https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift",
+  "source_name": "The Verge",
+  "velocity_score": 85,
+  "verification": "confirmed",
+  "verified_sources": [
+    "hackernews",
+    "newsdata"
+  ],
+  "tags": [
+    "anthropic"
+  ]
+}
