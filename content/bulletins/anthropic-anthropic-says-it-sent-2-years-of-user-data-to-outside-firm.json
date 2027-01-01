@@ -1,0 +1,17 @@
+{
+  "timestamp": "2027-01-01T17:49:31Z",
+  "slug": "anthropic-anthropic-says-it-sent-2-years-of-user-data-to-outside-firm",
+  "headline": "Anthropic says it unintentionally sent two years of Claude user data to fraud vendor",
+  "body": "Anthropic disclosed that it sent user data including chat titles, page addresses, and possibly prompt text to Sift, a third-party fraud detection vendor, from June 2024 through December 2026. The company says the data sharing was unintentional and that Sift did not use the data for AI training and is now deleting it. For healthcare organizations evaluating Claude for clinical applications, this incident raises questions about data handling practices, vendor data flows, and whether sensitive patient information or clinical workflows could be exposed through third-party integrations. Anthropic plans to audit its data collection operations, publish privacy principles, and remove anything it does not need. The disclosure matters as healthcare systems assess AI vendor trustworthiness and data governance capabilities.",
+  "source_url": "https://www.businessinsider.com/anthropic-collected-sent-user-data-to-vendor-for-2-years-2026-12",
+  "source_name": "Businessinsider",
+  "velocity_score": 100,
+  "verification": "confirmed",
+  "verified_sources": [
+    "hackernews",
+    "newsdata"
+  ],
+  "tags": [
+    "anthropic"
+  ]
+}
